@@ -71,7 +71,7 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
                         )),
                       ]),
                       const SizedBox(height: Dimensions.paddingSizeLarge),
-
+                      const SizedBox(height: Dimensions.paddingSizeLarge),
                       Column(children: [
                         GuestCustomStepperWidget(
                           title: 'order_placed'.tr,
