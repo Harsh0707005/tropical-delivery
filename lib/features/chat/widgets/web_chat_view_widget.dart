@@ -265,7 +265,7 @@ class _WebChatViewWidgetState extends State<WebChatViewWidget> with TickerProvid
                                       type: 'vendor1',
                                     ),
 
-                                    /// Delivery Man
+                                    /// Delivery Rider/Driver
                                     WebConversationListViewWidget(
                                       chatController: widget.chatController,
                                       conversation: widget.conversation,
