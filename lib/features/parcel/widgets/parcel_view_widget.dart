@@ -209,55 +209,55 @@ class _ParcelViewWidgetState extends State<ParcelViewWidget> {
                         ),
                         const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                        !isDesktop ? CustomTextField(
-                          titleText: 'street_number'.tr,
-                          labelText: 'street_number'.tr,
-                          inputType: TextInputType.streetAddress,
-                          focusNode: streetNode,
-                          nextFocus: houseNode,
-                          controller: widget.streetController,
-                        ) : const SizedBox(),
-                        SizedBox(height: !isDesktop ? Dimensions.paddingSizeLarge : 0),
+                        // !isDesktop ? CustomTextField(
+                        //   titleText: 'street_number'.tr,
+                        //   labelText: 'street_number'.tr,
+                        //   inputType: TextInputType.streetAddress,
+                        //   focusNode: streetNode,
+                        //   nextFocus: houseNode,
+                        //   controller: widget.streetController,
+                        // ) : const SizedBox(),
+                        // SizedBox(height: !isDesktop ? Dimensions.paddingSizeLarge : 0),
 
-                        Row(
-                            children: [
-                              isDesktop ? Expanded(
-                                child: CustomTextField(
-                                  labelText: 'street_number'.tr,
-                                  titleText: 'street_number'.tr,
-                                  inputType: TextInputType.streetAddress,
-                                  focusNode: streetNode,
-                                  nextFocus: houseNode,
-                                  controller: widget.streetController,
-                                ),
-                              ) : const SizedBox(),
-                              SizedBox(width: isDesktop ? Dimensions.paddingSizeSmall : 0),
-
-                              Expanded(
-                                child: CustomTextField(
-                                  labelText: 'house'.tr,
-                                  titleText: 'house'.tr,
-                                  inputType: TextInputType.text,
-                                  focusNode: houseNode,
-                                  nextFocus: floorNode,
-                                  controller: widget.houseController,
-                                ),
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              Expanded(
-                                child: CustomTextField(
-                                  labelText: 'floor'.tr,
-                                  titleText: 'floor'.tr,
-                                  inputType: TextInputType.text,
-                                  focusNode: floorNode,
-                                  nextFocus: nameNode,
-                                  controller: widget.floorController,
-                                ),
-                              ),
-                              //const SizedBox(height: Dimensions.paddingSizeLarge),
-                            ]
-                        ),
+                        // Row(
+                        //     children: [
+                        //       isDesktop ? Expanded(
+                        //         child: CustomTextField(
+                        //           labelText: 'street_number'.tr,
+                        //           titleText: 'street_number'.tr,
+                        //           inputType: TextInputType.streetAddress,
+                        //           focusNode: streetNode,
+                        //           nextFocus: houseNode,
+                        //           controller: widget.streetController,
+                        //         ),
+                        //       ) : const SizedBox(),
+                        //       SizedBox(width: isDesktop ? Dimensions.paddingSizeSmall : 0),
+                        //
+                        //       Expanded(
+                        //         child: CustomTextField(
+                        //           labelText: 'house'.tr,
+                        //           titleText: 'house'.tr,
+                        //           inputType: TextInputType.text,
+                        //           focusNode: houseNode,
+                        //           nextFocus: floorNode,
+                        //           controller: widget.houseController,
+                        //         ),
+                        //       ),
+                        //       const SizedBox(width: Dimensions.paddingSizeSmall),
+                        //
+                        //       Expanded(
+                        //         child: CustomTextField(
+                        //           labelText: 'floor'.tr,
+                        //           titleText: 'floor'.tr,
+                        //           inputType: TextInputType.text,
+                        //           focusNode: floorNode,
+                        //           nextFocus: nameNode,
+                        //           controller: widget.floorController,
+                        //         ),
+                        //       ),
+                        //       //const SizedBox(height: Dimensions.paddingSizeLarge),
+                        //     ]
+                        // ),
                       ]),
                     ),
 
