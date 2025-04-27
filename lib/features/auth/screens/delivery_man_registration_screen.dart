@@ -584,6 +584,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     return SingleChildScrollView(
       child: Column(
         children: [
+          const SizedBox(height: Dimensions.paddingSizeLarge),
           WebScreenTitleWidget(title: 'join_as_delivery_man'.tr),
           FooterView(
             child: Center(
