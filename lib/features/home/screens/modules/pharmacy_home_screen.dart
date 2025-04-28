@@ -40,7 +40,7 @@ class PharmacyHomeScreen extends StatelessWidget {
       const ProductWithCategoriesView(),
       const HighlightWidget(),
       const MiddleSectionBannerView(),
-      const BestStoreNearbyView(),
+      // const BestStoreNearbyView(),
       const JustForYouView(),
       const TopOffersNearMe(),
       const NewOnMartView(isShop: false, isPharmacy: true, isNewStore: true),

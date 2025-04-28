@@ -49,7 +49,7 @@ class FoodHomeScreen extends StatelessWidget {
       const HighlightWidget(),
       const TopOffersNearMe(),
       const BestReviewItemView(),
-      const BestStoreNearbyView(),
+      // const BestStoreNearbyView(),
       const ItemThatYouLoveView(forShop: false),
       const MostPopularItemView(isFood: true, isShop: false),
       const JustForYouView(),

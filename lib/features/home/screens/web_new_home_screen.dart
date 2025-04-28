@@ -134,11 +134,11 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                 const WebHighlightWidget(),
 
                 (isPharmacy || isShop) ? const MiddleSectionMultipleBannerViewWidget()
-                    : isFood ? const WebBestReviewItemViewWidget()
-                    : const WebBestStoreNearbyViewWidget(),
+                    : isFood ? const WebBestReviewItemViewWidget():const SizedBox(),
+                //     : const WebBestStoreNearbyViewWidget(),
 
-                isPharmacy ? const WebBestStoreNearbyViewWidget()
-                    : isFood ? const WebNewOnViewWidget(isFood: true)
+                // isPharmacy ? const WebBestStoreNearbyViewWidget()
+                    isFood ? const WebNewOnViewWidget(isFood: true)
                     : isShop ? const WebPopularStoresView()
                     : const WebMostPopularItemViewWidget(isFood: false, isShop: false),
 
