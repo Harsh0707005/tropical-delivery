@@ -116,6 +116,8 @@ class _AccessLocationScreenState extends State<AccessLocationScreen> {
               physics: const BouncingScrollPhysics(),
               child: FooterView(child: SizedBox( width: 700,
                   child: Column(mainAxisAlignment: MainAxisAlignment.center,children: [
+                    Image.asset(Images.logo, height: 40),
+                    const SizedBox(height: Dimensions.paddingSizeExtraLarge),
                     Image.asset(Images.deliveryLocation, height: 220),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
 
