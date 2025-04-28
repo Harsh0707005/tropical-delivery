@@ -376,7 +376,7 @@ class _FoodCategoryViewState extends State<FoodCategoryView> {
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
         SizedBox(
-          height: 235, width: Get.width,
+          height: 250, width: Get.width,
           child: widget.categoryController.categoryList != null ? ListView.builder(
             controller: scrollController,
             physics: const BouncingScrollPhysics(),
