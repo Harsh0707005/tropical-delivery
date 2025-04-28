@@ -238,10 +238,20 @@ class SplashController extends GetxController implements GetxService {
     List<ModuleModel>? moduleList;
     if(dataSource == DataSourceEnum.local) {
       moduleList = await splashServiceInterface.getModules(headers: headers, source: DataSourceEnum.local);
+      if (moduleList != null && moduleList.length >= 2) {
+        final temp = moduleList[0];
+        moduleList[0] = moduleList[1];
+        moduleList[1] = temp;
+      }
       _prepareModuleList(moduleList);
       getModules(headers: headers, dataSource: DataSourceEnum.client);
     } else {
       moduleList = await splashServiceInterface.getModules(headers: headers, source: DataSourceEnum.client);
+      if (moduleList != null && moduleList.length >= 2) {
+        final temp = moduleList[0];
+        moduleList[0] = moduleList[1];
+        moduleList[1] = temp;
+      }
       _prepareModuleList(moduleList);
     }
 
