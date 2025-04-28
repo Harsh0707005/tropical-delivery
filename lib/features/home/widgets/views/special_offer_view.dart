@@ -30,7 +30,7 @@ class SpecialOfferView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
               child: TitleWidget(
-                title: 'special_offer'.tr,
+                title: 'special_offers'.tr,
                 image: Images.discountOfferIcon,
                 onTap: () => Get.toNamed(RouteHelper.getPopularItemRoute(false, true)),
               ),
@@ -73,7 +73,7 @@ class ItemShimmerView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
             child: TitleWidget(
-              title: isPopularItem ? 'most_popular_items'.tr : 'special_offer'.tr,
+              title: isPopularItem ? 'most_popular_items'.tr : 'special_offers'.tr,
               image: isPopularItem ? Images.mostPopularIcon : Images.discountOfferIcon,
             ),
           ),

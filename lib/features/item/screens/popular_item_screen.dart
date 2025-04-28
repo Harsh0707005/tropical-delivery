@@ -46,7 +46,7 @@ class _PopularItemScreenState extends State<PopularItemScreen> {
           backgroundColor: Theme.of(context).colorScheme.surface,
           appBar: CustomAppBar(
             key: scaffoldKey,
-            title: widget.isPopular ? isShop ? 'most_popular_products'.tr : 'most_popular_items'.tr : widget.isSpecial ? 'special_offer'.tr : 'best_reviewed_item'.tr,
+            title: widget.isPopular ? isShop ? 'most_popular_products'.tr : 'most_popular_items'.tr : widget.isSpecial ? 'special_offers'.tr : 'best_reviewed_item'.tr,
             showCart: true,
             type: widget.isPopular ? itemController.popularType : widget.isSpecial ? itemController.discountedType : itemController.reviewType,
             onVegFilterTap: (String type) {
@@ -63,7 +63,7 @@ class _PopularItemScreenState extends State<PopularItemScreen> {
           body: SingleChildScrollView(child: FooterView(child: Column(
             children: [
               WebScreenTitleWidget(
-                title: widget.isPopular ? isShop ? 'most_popular_products'.tr : 'most_popular_items'.tr : widget.isSpecial ? 'special_offer'.tr : 'best_reviewed_item'.tr,
+                title: widget.isPopular ? isShop ? 'most_popular_products'.tr : 'most_popular_items'.tr : widget.isSpecial ? 'special_offers'.tr : 'best_reviewed_item'.tr,
               ),
 
               SizedBox(

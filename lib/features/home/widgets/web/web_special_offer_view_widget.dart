@@ -77,7 +77,7 @@ class _WebSpecialOfferViewState extends State<WebSpecialOfferView> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge, vertical: Dimensions.paddingSizeExtremeLarge),
                   child: TitleWidget(
-                    title: 'special_offer'.tr,
+                    title: 'special_offers'.tr,
                     image: Images.discountOfferIcon,
                     onTap: () => Get.toNamed(RouteHelper.getPopularItemRoute(false, true)),
                   ),
@@ -155,7 +155,7 @@ class WebItemShimmerView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge, vertical: Dimensions.paddingSizeExtremeLarge),
                   child: TitleWidget(
-                    title: isPopularItem ? 'most_popular_items'.tr : 'special_offer'.tr,
+                    title: isPopularItem ? 'most_popular_items'.tr : 'special_offers'.tr,
                     image: isPopularItem ? Images.mostPopularIcon : Images.discountOfferIcon,
                   ),
                 ),
