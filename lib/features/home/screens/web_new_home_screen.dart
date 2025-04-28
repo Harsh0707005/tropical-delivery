@@ -125,7 +125,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                       : categoryController.categoryList!.isEmpty ? const SizedBox() : WebCategoryViewWidget(categoryController: categoryController);
                 }),
 
-                // _isLogin ?  WebVisitAgainView(fromFood: isFood) : const SizedBox(),
+                _isLogin ?  WebVisitAgainView(fromFood: isFood) : const SizedBox(),
 
                 isPharmacy ? const WebBasicMedicineNearbyViewWidget()
                     : isShop ? const WebMostPopularItemViewWidget(isShop: true, isFood: false)
@@ -138,8 +138,8 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                 //     : const WebBestStoreNearbyViewWidget(),
 
                 // isPharmacy ? const WebBestStoreNearbyViewWidget()
-                    isFood ? const WebNewOnViewWidget(isFood: true)
-                    : isShop ? const WebPopularStoresView()
+                //     isFood ? const WebNewOnViewWidget(isFood: true)
+                     isShop ? const WebPopularStoresView()
                     : const WebMostPopularItemViewWidget(isFood: false, isShop: false),
 
                 isShop ? const WebBrandsViewWidget() : (isPharmacy || isFood) ? const SizedBox() : const SizedBox(),
@@ -153,8 +153,13 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                       : WebMostPopularItemBannerViewWidget(campaignController: campaignController);
                 }),
 
-                isPharmacy ? const WebNewOnViewWidget()
-                    : isFood ? const WebMostPopularItemViewWidget(isFood: true, isShop: false)
+                // isPharmacy ? const WebNewOnViewWidget()
+                     isFood ? const WebMostPopularItemViewWidget(isFood: true, isShop: false)
+                    : isShop ? const WebBestReviewItemViewWidget()
+                    : const WebBestReviewItemViewWidget(),
+
+                // isPharmacy ? const WebNewOnViewWidget()
+                     isFood ? const WebMostPopularItemViewWidget(isFood: true, isShop: false)
                     : isShop ? const WebBestReviewItemViewWidget()
                     : const WebBestReviewItemViewWidget(),
 
@@ -166,7 +171,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                 WebTopOffersNearMe(isFood: isFood, isPharmacy: isPharmacy, isShop: isShop),
 
                 isPharmacy ? const SizedBox()
-                    : isFood ? const WebNewOnMartViewWidget()
+                    // : isFood ? const WebNewOnMartViewWidget()
                     : isShop ? const  WebFeaturedCategoriesViewWidget()
                     : const WebJustForYouViewWidget(),
 
@@ -174,7 +179,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
 
                 (isPharmacy || isFood) ? const SizedBox() : isShop ? const WebItemThatYouLoveForShop() : isLoggedIn ? const WebCouponBannerViewWidget() : const SizedBox(),
 
-                (isPharmacy || isFood) ? const SizedBox() : isShop ? const WebNewOnViewWidget() : const WebNewOnMartViewWidget(),
+                // (isPharmacy || isFood) ? const SizedBox() : isShop ? const WebNewOnViewWidget() : const WebNewOnMartViewWidget(),
 
                 isFood ? const SizedBox() : const WebPromotionalBannerView(),
 
