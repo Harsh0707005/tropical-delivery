@@ -39,6 +39,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../api/api_client.dart';
 import '../../auth/domain/reposotories/deliveryman_registration_repository.dart';
+import '../../home/widgets/popular_store_view.dart';
 import '../domain/models/zone_data_model.dart';
 
 LatLng generateRandomPointInPolygon(List<LatLng> polygonCoordinates) {
@@ -346,6 +347,7 @@ class _WebLandingPageState extends State<WebLandingPage> {
                         else
                           _buildZoneLoadingIndicator(),
                         const SizedBox(height: 20),
+                  // const PopularStoreView(isPopular: false, isFeatured: true),
 
                         // Stack(children: [
                         //   ClipRRect(
