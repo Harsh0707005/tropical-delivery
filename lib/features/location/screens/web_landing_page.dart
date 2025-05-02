@@ -663,13 +663,13 @@ class _WebLandingPageState extends State<WebLandingPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Select Your Service Zone',
+            'Select your location',
             style: robotoBold.copyWith(
                 fontSize: 20, color: Theme.of(context).primaryColor),
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
           Text(
-            'Choose a service zone to see available services in your area',
+            'Choose a location to see available services in your area',
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
           ),
           const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -786,7 +786,7 @@ class _WebLandingPageState extends State<WebLandingPage> {
       child: Column(
         children: [
           Text(
-            'Loading Service Zones...',
+            'Loading Zones...',
             style: robotoBold.copyWith(
                 fontSize: 20, color: Theme.of(context).primaryColor),
           ),
