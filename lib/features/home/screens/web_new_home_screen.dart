@@ -125,7 +125,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                       : categoryController.categoryList!.isEmpty ? const SizedBox() : WebCategoryViewWidget(categoryController: categoryController);
                 }),
 
-                _isLogin ?  WebVisitAgainView(fromFood: isFood) : const SizedBox(),
+                // _isLogin ?  WebVisitAgainView(fromFood: isFood) : const SizedBox(),
 
                 isPharmacy ? const WebBasicMedicineNearbyViewWidget()
                     : isShop ? const WebMostPopularItemViewWidget(isShop: true, isFood: false)
