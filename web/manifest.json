@@ -1,11 +1,11 @@
 {
-    "name": "6amMart",
-    "short_name": "6amMart",
+    "name": "Tropical Delivery",
+    "short_name": "Tropical Delivery",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#2A9849",
     "theme_color": "#2A9849",
-    "description": "A Multi-vendor Food. Grocery, eCommerce, Pharmacy & Parcel service.",
+    "description": "",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
