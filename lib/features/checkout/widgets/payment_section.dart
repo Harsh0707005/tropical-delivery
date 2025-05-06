@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/checkout/controllers/checkout_controller.dart';
+import 'package:sixam_mart/features/checkout/widgets/powertranz_payment_widget.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -96,6 +97,7 @@ class PaymentSection extends StatelessWidget {
                       : checkoutController.paymentMethodIndex == 1 ? 'wallet_payment'.tr
                       : checkoutController.paymentMethodIndex == 2 ? 'digital_payment'.tr
                       : checkoutController.paymentMethodIndex == 3 ? '${'offline_payment'.tr}(${checkoutController.offlineMethodList![checkoutController.selectedOfflineBankIndex].methodName})'
+                      : checkoutController.paymentMethodIndex == 4 ? "Pay with FAC"
                       : !ResponsiveHelper.isDesktop(context) ? 'select_payment_method'.tr : 'add_payment_method'.tr,
                   style: robotoMedium.copyWith(
                     fontSize: Dimensions.fontSizeSmall,
@@ -134,6 +136,7 @@ class PaymentSection extends StatelessWidget {
         ),
       ),
 
+      checkoutController.paymentMethodIndex==4?PowerTranzPaymentWidget(totalAmount: checkoutController.viewTotalPrice,):SizedBox()
     ]);
   }
 }

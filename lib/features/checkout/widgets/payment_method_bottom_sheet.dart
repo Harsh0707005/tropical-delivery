@@ -176,7 +176,6 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
                           : const SizedBox(),
                       Column(
                         children: [
-                          // First Row: Show Wallet + COD (if wallet present)
                           if (widget.storeId == null &&
                               widget.isWalletActive &&
                               notHideWallet &&
@@ -197,7 +196,6 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
                                     ),
                                   ),
 
-                                // Wallet
                                 Expanded(
                                   child: Padding(
                                     padding: EdgeInsets.only(
@@ -228,7 +226,6 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
                             ),
                             const SizedBox(height: 10),
 
-                            // Second Row: Pay with FAC (centered)
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -268,8 +265,8 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
                                     child: PaymentButtonNew(
                                       icon: Images.codIcon,
                                       title: 'Pay with FAC',
-                                      isSelected: checkoutController.paymentMethodIndex == 2,
-                                      onTap: () => checkoutController.setPaymentMethod(2),
+                                      isSelected: checkoutController.paymentMethodIndex == 4,
+                                      onTap: () => checkoutController.setPaymentMethod(4),
                                     ),
                                   ),
                                 ),
