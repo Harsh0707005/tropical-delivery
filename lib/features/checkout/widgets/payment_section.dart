@@ -16,8 +16,9 @@ class PaymentSection extends StatelessWidget {
   final double total;
   final CheckoutController checkoutController;
   final bool isOfflinePaymentActive;
+  final Function(bool) paymentSuccessCallback;
   const PaymentSection({super.key, this.storeId, required this.isCashOnDeliveryActive, required this.isDigitalPaymentActive,
-    required this.isWalletActive, required this.total, required this.checkoutController, required this.isOfflinePaymentActive,
+    required this.isWalletActive, required this.total, required this.checkoutController, required this.isOfflinePaymentActive, required this.paymentSuccessCallback,
   });
 
   @override
@@ -136,7 +137,7 @@ class PaymentSection extends StatelessWidget {
         ),
       ),
 
-      checkoutController.paymentMethodIndex==4?PowerTranzPaymentWidget(totalAmount: checkoutController.viewTotalPrice,):SizedBox()
+      checkoutController.paymentMethodIndex==4? PowerTranzPaymentWidget(totalAmount: checkoutController.viewTotalPrice,paymentSuccessCallback: paymentSuccessCallback): const SizedBox()
     ]);
   }
 }

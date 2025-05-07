@@ -61,6 +61,7 @@ class TopSection extends StatelessWidget {
   final String deliveryChargeForView;
   final double badWeatherCharge;
   final double extraChargeForToolTip;
+  final Function(bool) paymentSuccessCallback;
 
   const TopSection({
     super.key, required this.deliveryCharge, required  this.charge, required this.tomorrowClosed,
@@ -73,7 +74,7 @@ class TopSection extends StatelessWidget {
     required this.guestEmailController, required this.guestEmailNode, required this.tooltipController1,
     required this.tooltipController2, required this.dmTipsTooltipController, required this.guestPasswordController, required this.guestConfirmPasswordController,
     required this.guestPasswordNode, required this.guestConfirmPasswordNode, required this.variationPrice, required this.deliveryChargeForView,
-    required this.badWeatherCharge, required this.extraChargeForToolTip,
+    required this.badWeatherCharge, required this.extraChargeForToolTip, required this.paymentSuccessCallback,
   });
 
   @override
@@ -81,7 +82,6 @@ class TopSection extends StatelessWidget {
     bool takeAway = (checkoutController.orderType == 'take_away');
     bool isDesktop = ResponsiveHelper.isDesktop(context);
     bool isGuestLoggedIn = AuthHelper.isGuestLoggedIn();
-
     return Container(
       decoration: ResponsiveHelper.isDesktop(context) ? BoxDecoration(
         color: Theme.of(context).cardColor,
@@ -299,7 +299,7 @@ class TopSection extends StatelessWidget {
 
             PaymentSection(
               storeId: storeId, isCashOnDeliveryActive: isCashOnDeliveryActive, isDigitalPaymentActive: isDigitalPaymentActive,
-              isWalletActive: isWalletActive, total: total, checkoutController: checkoutController, isOfflinePaymentActive: isOfflinePaymentActive,
+              isWalletActive: isWalletActive, total: total, checkoutController: checkoutController, isOfflinePaymentActive: isOfflinePaymentActive, paymentSuccessCallback: paymentSuccessCallback,
             ),
             SizedBox(height: isGuestLoggedIn ? 0 : Dimensions.paddingSizeLarge),
 

@@ -3,10 +3,13 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
+import 'package:sixam_mart/features/checkout/screens/checkout_screen.dart';
+
 class PowerTranzPaymentWidget extends StatefulWidget {
   final double? totalAmount;
+  final Function(bool) paymentSuccessCallback;
 
-  const PowerTranzPaymentWidget({super.key, required this.totalAmount});
+  const PowerTranzPaymentWidget({super.key, required this.totalAmount, required this.paymentSuccessCallback});
 
   @override
   State<PowerTranzPaymentWidget> createState() =>
