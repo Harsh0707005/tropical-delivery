@@ -217,7 +217,6 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       endDrawerEnableOpenDragGesture: false,
       body: guestCheckoutPermission || AuthHelper.isLoggedIn()
           ? GetBuilder<CheckoutController>(builder: (checkoutController) {
-            checkoutController.paymentMethodIndex==4 ? handlePaymentSuccess(false) : handlePaymentSuccess(true);
               List<DropdownItem<int>> addressList = _getDropdownAddressList(
                   context: context,
                   addressList: Get.find<AddressController>().addressList,
