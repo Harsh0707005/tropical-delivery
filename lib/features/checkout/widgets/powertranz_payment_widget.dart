@@ -6,29 +6,36 @@ import 'dart:convert';
 class PowerTranzPaymentWidget extends StatefulWidget {
   final double? totalAmount;
 
-  const PowerTranzPaymentWidget({
-    super.key,
-    required this.totalAmount,
-  });
+  const PowerTranzPaymentWidget({super.key, required this.totalAmount});
 
   @override
-  State<PowerTranzPaymentWidget> createState() => _PowerTranzPaymentWidgetState();
+  State<PowerTranzPaymentWidget> createState() =>
+      _PowerTranzPaymentWidgetState();
 }
 
 class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
+  final _formKey = GlobalKey<FormState>();
   bool isLoading = false;
+  bool iframeLoading = false;
+  bool formSubmitted = false;
+
   String? iframeHtml;
   String? iframeUrl;
   String? statusMessage;
   bool? paymentSuccess;
 
-  @override
-  void initState() {
-    super.initState();
-    initiatePayment(widget.totalAmount);
-  }
+  // User form fields
+  String firstName = '';
+  String lastName = '';
+  String address = '';
+  String city = '';
+  String postalCode = '';
+  String email = '';
+  String phone = '';
 
-  Future<void> initiatePayment(double? amount) async {
+  final TextEditingController phoneController = TextEditingController();
+
+  Future<void> initiatePayment() async {
     setState(() {
       isLoading = true;
       statusMessage = null;
@@ -37,13 +44,24 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
     });
 
     try {
+      final cleanedPhone = phone.replaceFirst('+', '');
+
       final response = await http.post(
         Uri.parse('http://localhost:3000/initiate-payment'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
-          "amount": amount,
+          "amount": widget.totalAmount,
           "currency": "USD",
           "description": "Tropical Delivery Payment",
+          "customer": {
+            "firstName": firstName,
+            "lastName": lastName,
+            "address": address,
+            "city": city,
+            "postalCode": postalCode,
+            "email": email,
+            "phone": cleanedPhone,
+          }
         }),
       );
 
@@ -56,6 +74,8 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
       setState(() {
         iframeHtml = data['redirectData'];
         iframeUrl = data['authenticateUrl'];
+        formSubmitted = true;
+        iframeLoading = true;
       });
     } catch (e) {
       setState(() {
@@ -70,7 +90,7 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
   }
 
   Widget buildStatusMessage() {
-    if (statusMessage == null) return SizedBox.shrink();
+    if (statusMessage == null) return const SizedBox.shrink();
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 16),
@@ -90,57 +110,127 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Text("PowerTranz HPP Integration Test", style: theme.textTheme.headlineSmall),
-          // const SizedBox(height: 16),
-          // Card(
-          //   color: Colors.grey[100],
-          //   elevation: 1,
-          //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          //   child: Padding(
-          //     padding: const EdgeInsets.all(16.0),
-          //     child: Column(
-          //       crossAxisAlignment: CrossAxisAlignment.start,
-          //       children: const [
-          //         Text("Order Summary", style: TextStyle(fontWeight: FontWeight.bold)),
-          //         SizedBox(height: 8),
-          //         Text("Product: Test Product"),
-          //         Text("Amount: \$10.00 USD"),
-          //       ],
-          //     ),
-          //   ),
-          // ),
-          const SizedBox(height: 16),
-          // ElevatedButton(
-          //   onPressed: isLoading ? null : initiatePayment,
-          //   child: Text(isLoading ? "Processing..." : "Proceed to Payment"),
-          // ),
+          if (!formSubmitted) ...[
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  buildTextField(label: "First Name", onSaved: (v) => firstName = v!),
+                  buildTextField(label: "Last Name", onSaved: (v) => lastName = v!),
+                  buildTextField(label: "Address Line 1", onSaved: (v) => address = v!),
+                  buildTextField(label: "City", onSaved: (v) => city = v!),
+                  buildTextField(label: "Postal Code", onSaved: (v) => postalCode = v!),
+                  buildTextField(
+                    label: "Email Address",
+                    onSaved: (v) => email = v!,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: TextFormField(
+                      controller: phoneController,
+                      decoration: const InputDecoration(
+                        labelText: "Phone Number",
+                        prefixText: "+1 ",
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: TextInputType.phone,
+                      validator: (value) =>
+                      value == null || value.isEmpty ? 'Required' : null,
+                      onSaved: (value) {
+                        phone = '+1${value!.trim()}';
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: isLoading
+                        ? null
+                        : () {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        initiatePayment();
+                      }
+                    },
+                    child: Text(isLoading ? "Processing..." : "Proceed to Payment"),
+                  ),
+                ],
+              ),
+            ),
+          ],
           buildStatusMessage(),
           if (iframeHtml != null || iframeUrl != null) ...[
             const SizedBox(height: 20),
             const Text("Payment Processing", style: TextStyle(fontWeight: FontWeight.bold)),
             const Text("Please complete your payment details below:"),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 500,
-              child: iframeHtml != null
-                  ? InAppWebView(
-                initialData: InAppWebViewInitialData(data: iframeHtml!),
-              )
-                  : InAppWebView(
-                initialUrlRequest: URLRequest(
-                  url: WebUri.uri(Uri.parse(iframeUrl!)),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  height: 500,
+                  child: iframeHtml != null
+                      ? InAppWebView(
+                    initialData: InAppWebViewInitialData(data: iframeHtml!),
+                    onLoadStart: (controller, url) {
+                      setState(() {
+                        iframeLoading = true;
+                      });
+                    },
+                    onLoadStop: (controller, url) {
+                      setState(() {
+                        iframeLoading = false;
+                      });
+                    },
+                  )
+                      : InAppWebView(
+                    initialUrlRequest: URLRequest(
+                      url: WebUri.uri(Uri.parse(iframeUrl!)),
+                    ),
+                    onLoadStart: (controller, url) {
+                      setState(() {
+                        iframeLoading = true;
+                      });
+                    },
+                    onLoadStop: (controller, url) {
+                      setState(() {
+                        iframeLoading = false;
+                      });
+                    },
+                  ),
                 ),
-              ),
+                if (iframeLoading)
+                  const Positioned.fill(
+                    child: ColoredBox(
+                      color: Colors.white70,
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ),
+              ],
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget buildTextField({
+    required String label,
+    required FormFieldSetter<String> onSaved,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: TextFormField(
+        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+        onSaved: onSaved,
+        keyboardType: keyboardType,
       ),
     );
   }
