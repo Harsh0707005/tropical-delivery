@@ -65,7 +65,7 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
       final cleanedPhone = phone.replaceFirst('+', '');
 
       final response = await http.post(
-        Uri.parse('http://portal.tropicaldelivery.com:3000/initiate-payment'),
+        Uri.parse('https://payment.tropicaldelivery.com/initiate-payment'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           "amount": widget.totalAmount,
