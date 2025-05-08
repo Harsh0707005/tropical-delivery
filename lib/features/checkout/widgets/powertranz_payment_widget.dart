@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'dart:html' as html;
 
 import 'package:sixam_mart/features/checkout/screens/checkout_screen.dart';
 
@@ -38,6 +39,20 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
 
   final TextEditingController phoneController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    paymentSuccess = false;
+
+    html.window.onMessage.listen((html.MessageEvent event) {
+      if (event.data == 'payment_success'){
+        widget.paymentSuccessCallback(true);
+      }else if (event.data == 'payment_failed') {
+        widget.paymentSuccessCallback(false);
+      }
+    });
+  }
+
   Future<void> initiatePayment() async {
     setState(() {
       isLoading = true;
@@ -50,7 +65,7 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
       final cleanedPhone = phone.replaceFirst('+', '');
 
       final response = await http.post(
-        Uri.parse('http://localhost:3000/initiate-payment'),
+        Uri.parse('http://portal.tropicaldelivery.com:3000/initiate-payment'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           "amount": widget.totalAmount,
