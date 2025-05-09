@@ -197,10 +197,17 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   bool paymentSuccessCallback = false;
+  bool orderPlaced = false;
 
   void handlePaymentSuccess(bool value) {
     setState(() {
       paymentSuccessCallback = value;
+    });
+  }
+
+  void handleOrderSuccess(bool value){
+    setState(() {
+      orderPlaced = value;
     });
   }
 
@@ -371,6 +378,23 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                 }
 
                 _setSinglePaymentActive();
+                if (checkoutController.paymentMethodIndex==4 && paymentSuccessCallback && !orderPlaced) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    placeOrder(
+                        checkoutController,
+                        todayClosed,
+                        tomorrowClosed,
+                        orderAmount,
+                        deliveryCharge,
+                        tax,
+                        discount,
+                        total,
+                        maxCodOrderAmount,
+                        isPrescriptionRequired,
+                        paymentSuccessCallback
+                    );
+                  });
+                }
 
                 return (checkoutController.distance != null &&
                         checkoutController.store != null)
@@ -405,67 +429,67 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                             Expanded(
                                                 flex: 6,
                                                 child: TopSection(
-                                                  checkoutController:
-                                                      checkoutController,
-                                                  charge: originalCharge,
-                                                  deliveryCharge:
-                                                      deliveryCharge,
-                                                  addressList: addressList,
-                                                  tomorrowClosed:
-                                                      tomorrowClosed,
-                                                  todayClosed: todayClosed,
-                                                  module: module,
-                                                  price: price,
-                                                  discount: discount,
-                                                  addOns: addOns,
-                                                  address: address,
-                                                  cartList: _cartList,
-                                                  isCashOnDeliveryActive:
-                                                      _isCashOnDeliveryActive!,
-                                                  isDigitalPaymentActive:
-                                                      _isDigitalPaymentActive!,
-                                                  isWalletActive:
-                                                      _isWalletActive,
-                                                  storeId: widget.storeId,
-                                                  total: total,
-                                                  isOfflinePaymentActive:
-                                                      _isOfflinePaymentActive,
-                                                  guestNameTextEditingController:
-                                                      guestContactPersonNameController,
-                                                  guestNumberTextEditingController:
-                                                      guestContactPersonNumberController,
-                                                  guestNumberNode:
-                                                      guestNumberNode,
-                                                  guestEmailController:
-                                                      guestEmailController,
-                                                  guestEmailNode:
-                                                      guestEmailNode,
-                                                  tooltipController1:
-                                                      tooltipController1,
-                                                  tooltipController2:
-                                                      tooltipController2,
-                                                  dmTipsTooltipController:
-                                                      tooltipController3,
-                                                  guestPasswordController:
-                                                      guestPasswordController,
-                                                  guestConfirmPasswordController:
-                                                      guestConfirmPasswordController,
-                                                  guestPasswordNode:
-                                                      guestPasswordNode,
-                                                  guestConfirmPasswordNode:
-                                                      guestConfirmPasswordNode,
-                                                  variationPrice:
-                                                      isPassedVariationPrice
-                                                          ? variations
-                                                          : 0,
-                                                  deliveryChargeForView:
-                                                      _deliveryChargeForView,
-                                                  badWeatherCharge:
-                                                      badWeatherChargeForToolTip,
-                                                  extraChargeForToolTip:
-                                                      extraChargeForToolTip,
-                                                    paymentSuccessCallback: handlePaymentSuccess
-                                                )),
+                                                    checkoutController:
+                                                        checkoutController,
+                                                    charge: originalCharge,
+                                                    deliveryCharge:
+                                                        deliveryCharge,
+                                                    addressList: addressList,
+                                                    tomorrowClosed:
+                                                        tomorrowClosed,
+                                                    todayClosed: todayClosed,
+                                                    module: module,
+                                                    price: price,
+                                                    discount: discount,
+                                                    addOns: addOns,
+                                                    address: address,
+                                                    cartList: _cartList,
+                                                    isCashOnDeliveryActive:
+                                                        _isCashOnDeliveryActive!,
+                                                    isDigitalPaymentActive:
+                                                        _isDigitalPaymentActive!,
+                                                    isWalletActive:
+                                                        _isWalletActive,
+                                                    storeId: widget.storeId,
+                                                    total: total,
+                                                    isOfflinePaymentActive:
+                                                        _isOfflinePaymentActive,
+                                                    guestNameTextEditingController:
+                                                        guestContactPersonNameController,
+                                                    guestNumberTextEditingController:
+                                                        guestContactPersonNumberController,
+                                                    guestNumberNode:
+                                                        guestNumberNode,
+                                                    guestEmailController:
+                                                        guestEmailController,
+                                                    guestEmailNode:
+                                                        guestEmailNode,
+                                                    tooltipController1:
+                                                        tooltipController1,
+                                                    tooltipController2:
+                                                        tooltipController2,
+                                                    dmTipsTooltipController:
+                                                        tooltipController3,
+                                                    guestPasswordController:
+                                                        guestPasswordController,
+                                                    guestConfirmPasswordController:
+                                                        guestConfirmPasswordController,
+                                                    guestPasswordNode:
+                                                        guestPasswordNode,
+                                                    guestConfirmPasswordNode:
+                                                        guestConfirmPasswordNode,
+                                                    variationPrice:
+                                                        isPassedVariationPrice
+                                                            ? variations
+                                                            : 0,
+                                                    deliveryChargeForView:
+                                                        _deliveryChargeForView,
+                                                    badWeatherCharge:
+                                                        badWeatherChargeForToolTip,
+                                                    extraChargeForToolTip:
+                                                        extraChargeForToolTip,
+                                                    paymentSuccessCallback:
+                                                        handlePaymentSuccess)),
                                             const SizedBox(
                                                 width: Dimensions
                                                     .paddingSizeLarge),
@@ -498,18 +522,17 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                       isPrescriptionRequired,
                                                   checkoutButton:
                                                       _orderPlaceButton(
-                                                    checkoutController,
-                                                    todayClosed,
-                                                    tomorrowClosed,
-                                                    orderAmount,
-                                                    deliveryCharge,
-                                                    tax,
-                                                    discount,
-                                                    total,
-                                                    maxCodOrderAmount,
-                                                    isPrescriptionRequired,
-                                                          paymentSuccessCallback
-                                                  ),
+                                                          checkoutController,
+                                                          todayClosed,
+                                                          tomorrowClosed,
+                                                          orderAmount,
+                                                          deliveryCharge,
+                                                          tax,
+                                                          discount,
+                                                          total,
+                                                          maxCodOrderAmount,
+                                                          isPrescriptionRequired,
+                                                          paymentSuccessCallback),
                                                   referralDiscount:
                                                       referralDiscount,
                                                   variationPrice:
@@ -578,7 +601,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                 badWeatherChargeForToolTip,
                                             extraChargeForToolTip:
                                                 extraChargeForToolTip,
-                                            paymentSuccessCallback: handlePaymentSuccess,
+                                            paymentSuccessCallback:
+                                                handlePaymentSuccess,
                                           ),
                                           BottomSection(
                                             checkoutController:
@@ -603,18 +627,17 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                             isPrescriptionRequired:
                                                 isPrescriptionRequired,
                                             checkoutButton: _orderPlaceButton(
-                                              checkoutController,
-                                              todayClosed,
-                                              tomorrowClosed,
-                                              orderAmount,
-                                              deliveryCharge,
-                                              tax,
-                                              discount,
-                                              total,
-                                              maxCodOrderAmount,
-                                              isPrescriptionRequired,
-                                                paymentSuccessCallback
-                                            ),
+                                                checkoutController,
+                                                todayClosed,
+                                                tomorrowClosed,
+                                                orderAmount,
+                                                deliveryCharge,
+                                                tax,
+                                                discount,
+                                                total,
+                                                maxCodOrderAmount,
+                                                isPrescriptionRequired,
+                                                paymentSuccessCallback),
                                             referralDiscount: referralDiscount,
                                             variationPrice:
                                                 isPassedVariationPrice
@@ -673,18 +696,17 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                             ]),
                                       ),
                                       _orderPlaceButton(
-                                        checkoutController,
-                                        todayClosed,
-                                        tomorrowClosed,
-                                        orderAmount,
-                                        deliveryCharge,
-                                        tax,
-                                        discount,
-                                        total,
-                                        maxCodOrderAmount,
-                                        isPrescriptionRequired,
-                                          paymentSuccessCallback
-                                      ),
+                                          checkoutController,
+                                          todayClosed,
+                                          tomorrowClosed,
+                                          orderAmount,
+                                          deliveryCharge,
+                                          tax,
+                                          discount,
+                                          total,
+                                          maxCodOrderAmount,
+                                          isPrescriptionRequired,
+                                          paymentSuccessCallback),
                                     ],
                                   ),
                                 ),
@@ -723,7 +745,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
             isLoading: checkoutController.isLoading,
             buttonText: 'place_order'.tr,
             onPressed: checkoutController.acceptTerms &&
-                (checkoutController.paymentMethodIndex == 4 ? paymentSuccess : true)
+                    (checkoutController.paymentMethodIndex == 4
+                        ? paymentSuccess
+                        : true)
                 ? () {
                     bool isAvailable = true;
                     DateTime scheduleStartDate = DateTime.now();
@@ -1016,16 +1040,18 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                           orderAmount: total,
                           orderNote: checkoutController.noteController.text,
                           orderType: checkoutController.orderType,
-                          paymentMethod: checkoutController.paymentMethodIndex == 0
-                                  ? 'cash_on_delivery'
-                                  : checkoutController.paymentMethodIndex == 1
+                          paymentMethod: checkoutController
+                                      .paymentMethodIndex ==
+                                  0
+                              ? 'cash_on_delivery'
+                              : checkoutController.paymentMethodIndex == 1
                                   ? 'wallet'
                                   : checkoutController.paymentMethodIndex == 2
-                                  ? 'digital_payment'
-                                  : checkoutController.paymentMethodIndex == 4
-                                  ? 'fac'
-                                  : 'offline_payment',
-
+                                      ? 'digital_payment'
+                                      : checkoutController.paymentMethodIndex ==
+                                              4
+                                          ? 'fac'
+                                          : 'offline_payment',
                           couponCode:
                               (Get.find<CouponController>().discount! > 0 ||
                                       (Get.find<CouponController>().coupon !=
@@ -1147,6 +1173,382 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                 : null),
       ),
     );
+  }
+
+  void placeOrder(
+      CheckoutController checkoutController,
+      bool todayClosed,
+      bool tomorrowClosed,
+      double orderAmount,
+      double? deliveryCharge,
+      double tax,
+      double? discount,
+      double total,
+      double? maxCodOrderAmount,
+      bool isPrescriptionRequired,
+      bool paymentSuccess) {
+    bool isAvailable = true;
+    DateTime scheduleStartDate = DateTime.now();
+    DateTime scheduleEndDate = DateTime.now();
+    bool isGuestLogIn = AuthHelper.isGuestLoggedIn();
+    if (checkoutController.timeSlots == null ||
+        checkoutController.timeSlots!.isEmpty) {
+      isAvailable = false;
+    } else {
+      DateTime date = checkoutController.selectedDateSlot == 0
+          ? DateTime.now()
+          : DateTime.now().add(const Duration(days: 1));
+      DateTime startTime = checkoutController
+          .timeSlots![checkoutController.selectedTimeSlot].startTime!;
+      DateTime endTime = checkoutController
+          .timeSlots![checkoutController.selectedTimeSlot].endTime!;
+      scheduleStartDate = DateTime(date.year, date.month, date.day,
+          startTime.hour, startTime.minute + 1);
+      scheduleEndDate = DateTime(
+          date.year, date.month, date.day, endTime.hour, endTime.minute + 1);
+      if (_cartList != null) {
+        for (CartModel? cart in _cartList!) {
+          if (!DateConverter.isAvailable(
+                cart!.item!.availableTimeStarts,
+                cart.item!.availableTimeEnds,
+                time: checkoutController.store!.scheduleOrder!
+                    ? scheduleStartDate
+                    : null,
+              ) &&
+              !DateConverter.isAvailable(
+                cart.item!.availableTimeStarts,
+                cart.item!.availableTimeEnds,
+                time: checkoutController.store!.scheduleOrder!
+                    ? scheduleEndDate
+                    : null,
+              )) {
+            isAvailable = false;
+            break;
+          }
+        }
+      }
+    }
+
+    if (isGuestLogIn &&
+        checkoutController.guestAddress == null &&
+        checkoutController.orderType != 'take_away') {
+      showCustomSnackBar('please_setup_your_delivery_address_first'.tr);
+    } else if (isGuestLogIn &&
+        checkoutController.orderType == 'take_away' &&
+        guestContactPersonNameController.text.isEmpty) {
+      showCustomSnackBar('please_enter_contact_person_name'.tr);
+    } else if (isGuestLogIn &&
+        checkoutController.orderType == 'take_away' &&
+        guestContactPersonNumberController.text.isEmpty) {
+      showCustomSnackBar('please_enter_contact_person_number'.tr);
+    } else if (isGuestLogIn &&
+        checkoutController.orderType == 'take_away' &&
+        guestEmailController.text.isEmpty) {
+      showCustomSnackBar('please_enter_contact_person_email'.tr);
+    } else if (isGuestLogIn &&
+        checkoutController.isCreateAccount &&
+        guestPasswordController.text.isEmpty) {
+      showCustomSnackBar('enter_password'.tr);
+    } else if (isGuestLogIn &&
+        checkoutController.isCreateAccount &&
+        guestConfirmPasswordController.text.isEmpty) {
+      showCustomSnackBar('enter_confirm_password'.tr);
+    } else if (isGuestLogIn &&
+        checkoutController.isCreateAccount &&
+        (guestPasswordController.text != guestConfirmPasswordController.text)) {
+      showCustomSnackBar('confirm_password_does_not_matched'.tr);
+    } else if (isPrescriptionRequired &&
+        checkoutController.pickedPrescriptions.isEmpty) {
+      showCustomSnackBar('you_must_upload_prescription_for_this_order'.tr);
+    } else if (!_isCashOnDeliveryActive! &&
+        !_isDigitalPaymentActive! &&
+        !_isWalletActive) {
+      showCustomSnackBar('no_payment_method_is_enabled'.tr);
+    } else if (checkoutController.paymentMethodIndex == -1) {
+      if (ResponsiveHelper.isDesktop(context)) {
+        Get.dialog(Dialog(
+            backgroundColor: Colors.transparent,
+            child: PaymentMethodBottomSheet(
+              isCashOnDeliveryActive: _isCashOnDeliveryActive!,
+              isDigitalPaymentActive: _isDigitalPaymentActive!,
+              isWalletActive: _isWalletActive,
+              storeId: widget.storeId,
+              totalPrice: total,
+              isOfflinePaymentActive: _isOfflinePaymentActive,
+            )));
+      } else {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (con) => PaymentMethodBottomSheet(
+            isCashOnDeliveryActive: _isCashOnDeliveryActive!,
+            isDigitalPaymentActive: _isDigitalPaymentActive!,
+            isWalletActive: _isWalletActive,
+            storeId: widget.storeId,
+            totalPrice: total,
+            isOfflinePaymentActive: _isOfflinePaymentActive,
+          ),
+        );
+      }
+    } else if (orderAmount < checkoutController.store!.minimumOrder! &&
+        widget.storeId == null) {
+      showCustomSnackBar(
+          '${'minimum_order_amount_is'.tr} ${checkoutController.store!.minimumOrder}');
+    } else if (checkoutController.tipController.text.isNotEmpty &&
+        checkoutController.tipController.text != 'not_now' &&
+        double.parse(checkoutController.tipController.text.trim()) < 0) {
+      showCustomSnackBar('tips_can_not_be_negative'.tr);
+    } else if ((checkoutController.selectedDateSlot == 0 && todayClosed) ||
+        (checkoutController.selectedDateSlot == 1 && tomorrowClosed)) {
+      showCustomSnackBar(Get.find<SplashController>()
+              .configModel!
+              .moduleConfig!
+              .module!
+              .showRestaurantText!
+          ? 'restaurant_is_closed'.tr
+          : 'store_is_closed'.tr);
+    } else if (checkoutController.paymentMethodIndex == 0 &&
+        _isCashOnDeliveryActive! &&
+        maxCodOrderAmount != null &&
+        maxCodOrderAmount != 0 &&
+        (total > maxCodOrderAmount) &&
+        widget.storeId == null) {
+      showCustomSnackBar(
+          '${'you_cant_order_more_then'.tr} ${PriceConverter.convertPrice(maxCodOrderAmount)} ${'in_cash_on_delivery'.tr}');
+    } else if (checkoutController.paymentMethodIndex != 0 &&
+        widget.storeId != null) {
+      showCustomSnackBar('payment_method_is_not_available'.tr);
+    } else if (checkoutController.timeSlots == null ||
+        checkoutController.timeSlots!.isEmpty) {
+      if (checkoutController.store!.scheduleOrder!) {
+        showCustomSnackBar('select_a_time'.tr);
+      } else {
+        showCustomSnackBar(Get.find<SplashController>()
+                .configModel!
+                .moduleConfig!
+                .module!
+                .showRestaurantText!
+            ? 'restaurant_is_closed'.tr
+            : 'store_is_closed'.tr);
+      }
+    } else if (!isAvailable) {
+      showCustomSnackBar(
+          'one_or_more_products_are_not_available_for_this_selected_time'.tr);
+    } else if (checkoutController.orderType != 'take_away' &&
+        checkoutController.distance == -1 &&
+        deliveryCharge == -1) {
+      showCustomSnackBar('delivery_fee_not_set_yet'.tr);
+    } else if (widget.storeId != null &&
+        checkoutController.pickedPrescriptions.isEmpty) {
+      showCustomSnackBar('please_upload_your_prescription_images'.tr);
+    } else if (!checkoutController.acceptTerms) {
+      showCustomSnackBar(
+          'please_accept_privacy_policy_trams_conditions_refund_policy_first'
+              .tr);
+    } else {
+      AddressModel? finalAddress = isGuestLogIn
+          ? checkoutController.guestAddress
+          : address[checkoutController.addressIndex!];
+
+      if (isGuestLogIn && checkoutController.orderType == 'take_away') {
+        String number = checkoutController.countryDialCode! +
+            guestContactPersonNumberController.text;
+        finalAddress = AddressModel(
+          contactPersonName: guestContactPersonNameController.text,
+          contactPersonNumber: number,
+          address: AddressHelper.getUserAddressFromSharedPref()!.address!,
+          latitude: AddressHelper.getUserAddressFromSharedPref()!.latitude,
+          longitude: AddressHelper.getUserAddressFromSharedPref()!.longitude,
+          zoneId: AddressHelper.getUserAddressFromSharedPref()!.zoneId,
+          email: guestEmailController.text,
+        );
+      }
+
+      if (!isGuestLogIn && finalAddress!.contactPersonNumber == 'null') {
+        finalAddress.contactPersonNumber =
+            Get.find<ProfileController>().userInfoModel!.phone;
+      }
+
+      if (widget.storeId == null) {
+        List<OnlineCart> carts = [];
+        for (int index = 0; index < _cartList!.length; index++) {
+          CartModel cart = _cartList![index]!;
+          List<int?> addOnIdList = [];
+          List<int?> addOnQtyList = [];
+          for (var addOn in cart.addOnIds!) {
+            addOnIdList.add(addOn.id);
+            addOnQtyList.add(addOn.quantity);
+          }
+
+          List<OrderVariation> variations = [];
+          if (Get.find<SplashController>()
+              .getModuleConfig(cart.item!.moduleType)
+              .newVariation!) {
+            for (int i = 0; i < cart.item!.foodVariations!.length; i++) {
+              if (cart.foodVariations![i].contains(true)) {
+                variations.add(OrderVariation(
+                    name: cart.item!.foodVariations![i].name,
+                    values: OrderVariationValue(label: [])));
+                for (int j = 0;
+                    j < cart.item!.foodVariations![i].variationValues!.length;
+                    j++) {
+                  if (cart.foodVariations![i][j]!) {
+                    variations[variations.length - 1].values!.label!.add(cart
+                        .item!.foodVariations![i].variationValues![j].level);
+                  }
+                }
+              }
+            }
+          }
+          carts.add(OnlineCart(
+            cart.id,
+            cart.item!.id,
+            cart.isCampaign! ? cart.item!.id : null,
+            cart.discountedPrice.toString(),
+            '',
+            Get.find<SplashController>()
+                    .getModuleConfig(cart.item!.moduleType)
+                    .newVariation!
+                ? null
+                : cart.variation,
+            Get.find<SplashController>()
+                    .getModuleConfig(cart.item!.moduleType)
+                    .newVariation!
+                ? variations
+                : null,
+            cart.quantity,
+            addOnIdList,
+            cart.addOns,
+            addOnQtyList,
+            'Item',
+            itemType: !widget.fromCart ? "AppModelsItemCampaign" : null,
+          ));
+        }
+
+        handleOrderSuccess(true);
+
+        PlaceOrderBodyModel placeOrderBody = PlaceOrderBodyModel(
+          cart: carts,
+          couponDiscountAmount: Get.find<CouponController>().discount,
+          distance: checkoutController.distance,
+          scheduleAt: !checkoutController.store!.scheduleOrder!
+              ? null
+              : (checkoutController.selectedDateSlot == 0 &&
+                      checkoutController.selectedTimeSlot == 0)
+                  ? null
+                  : DateConverter.dateToDateAndTime(scheduleEndDate),
+          orderAmount: total,
+          orderNote: checkoutController.noteController.text,
+          orderType: checkoutController.orderType,
+          paymentMethod: checkoutController.paymentMethodIndex == 0
+              ? 'cash_on_delivery'
+              : checkoutController.paymentMethodIndex == 1
+                  ? 'wallet'
+                  : checkoutController.paymentMethodIndex == 2
+                      ? 'digital_payment'
+                      : checkoutController.paymentMethodIndex == 4
+                          ? 'fac'
+                          : 'offline_payment',
+          couponCode: (Get.find<CouponController>().discount! > 0 ||
+                  (Get.find<CouponController>().coupon != null &&
+                      Get.find<CouponController>().freeDelivery))
+              ? Get.find<CouponController>().coupon!.code
+              : null,
+          storeId: _cartList![0]!.item!.storeId,
+          address: finalAddress!.address,
+          latitude: finalAddress.latitude,
+          longitude: finalAddress.longitude,
+          senderZoneId: null,
+          addressType: finalAddress.addressType,
+          contactPersonName: finalAddress.contactPersonName ??
+              '${Get.find<ProfileController>().userInfoModel!.fName} '
+                  '${Get.find<ProfileController>().userInfoModel!.lName}',
+          contactPersonNumber: finalAddress.contactPersonNumber ??
+              Get.find<ProfileController>().userInfoModel!.phone,
+          streetNumber: isGuestLogIn
+              ? finalAddress.streetNumber ?? ''
+              : checkoutController.streetNumberController.text.trim(),
+          house: isGuestLogIn
+              ? finalAddress.house ?? ''
+              : checkoutController.houseController.text.trim(),
+          floor: isGuestLogIn
+              ? finalAddress.floor ?? ''
+              : checkoutController.floorController.text.trim(),
+          discountAmount: discount,
+          taxAmount: tax,
+          receiverDetails: null,
+          parcelCategoryId: null,
+          chargePayer: null,
+          dmTips: (checkoutController.orderType == 'take_away' ||
+                  checkoutController.tipController.text == 'not_now')
+              ? ''
+              : checkoutController.tipController.text.trim(),
+          cutlery: Get.find<CartController>().addCutlery ? 1 : 0,
+          unavailableItemNote:
+              Get.find<CartController>().notAvailableIndex != -1
+                  ? Get.find<CartController>().notAvailableList[
+                      Get.find<CartController>().notAvailableIndex]
+                  : '',
+          deliveryInstruction: checkoutController.selectedInstruction != -1
+              ? AppConstants.deliveryInstructionList[
+                  checkoutController.selectedInstruction]
+              : '',
+          partialPayment: checkoutController.isPartialPay ? 1 : 0,
+          guestId: isGuestLogIn ? int.parse(AuthHelper.getGuestId()) : 0,
+          isBuyNow: widget.fromCart ? 0 : 1,
+          guestEmail: isGuestLogIn ? finalAddress.email : null,
+          extraPackagingAmount: Get.find<CartController>().needExtraPackage
+              ? checkoutController.store!.extraPackagingAmount
+              : 0,
+          createNewUser: checkoutController.isCreateAccount ? 1 : 0,
+          password: guestPasswordController.text,
+        );
+
+        if (checkoutController.paymentMethodIndex == 3) {
+          Get.toNamed(RouteHelper.getOfflinePaymentScreen(
+            placeOrderBody: placeOrderBody,
+            zoneId: checkoutController.store!.zoneId!,
+            total: checkoutController.viewTotalPrice!,
+            maxCodOrderAmount: maxCodOrderAmount,
+            fromCart: widget.fromCart,
+            isCodActive: _isCashOnDeliveryActive,
+            forParcel: false,
+          ));
+        } else {
+          checkoutController.placeOrder(
+              placeOrderBody,
+              checkoutController.store!.zoneId,
+              total,
+              maxCodOrderAmount,
+              widget.fromCart,
+              _isCashOnDeliveryActive!,
+              checkoutController.pickedPrescriptions);
+        }
+      } else {
+        checkoutController.placePrescriptionOrder(
+            widget.storeId,
+            checkoutController.store!.zoneId,
+            checkoutController.distance,
+            finalAddress!.address!,
+            finalAddress.longitude!,
+            finalAddress.latitude!,
+            checkoutController.noteController.text,
+            checkoutController.pickedPrescriptions,
+            (checkoutController.orderType == 'take_away' ||
+                    checkoutController.tipController.text == 'not_now')
+                ? ''
+                : checkoutController.tipController.text.trim(),
+            checkoutController.selectedInstruction != -1
+                ? AppConstants.deliveryInstructionList[
+                    checkoutController.selectedInstruction]
+                : '',
+            0,
+            0,
+            widget.fromCart,
+            _isCashOnDeliveryActive!);
+      }
+    }
   }
 
   List<DropdownItem<int>> _getDropdownAddressList(
