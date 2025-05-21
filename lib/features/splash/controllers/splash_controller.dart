@@ -29,6 +29,7 @@ import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/helper/splash_route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:universal_html/html.dart' as html;
+import 'package:sixam_mart/features/location/controllers/location_controller.dart';
 
 class SplashController extends GetxController implements GetxService {
   final SplashServiceInterface splashServiceInterface;
@@ -118,7 +119,7 @@ class SplashController extends GetxController implements GetxService {
       } else if (fromDemoReset) {
         Get.offAllNamed(RouteHelper.getInitialRoute(fromSplash: true));
       } else {
-        route(body: notificationBody);
+        Get.find<LocationController>().navigateToLocationScreen('splash', offNamed: true);
       }
       _onRemoveLoader();
     }else {

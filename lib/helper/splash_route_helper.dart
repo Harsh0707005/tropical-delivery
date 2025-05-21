@@ -18,12 +18,9 @@ import 'package:sixam_mart/util/app_constants.dart';
 
     if(needsUpdate || isMaintenanceMode) {
       Get.offNamed(RouteHelper.getUpdateRoute(needsUpdate));
-    }else if(!GetPlatform.isWeb){
-      if(body != null) {
-        _forNotificationRouteProcess(body);
-      }else {
-        _handleUserRouting();
-      }
+    } else if(!GetPlatform.isWeb) {
+      // Always navigate to location screen first
+      Get.find<LocationController>().navigateToLocationScreen('splash', offNamed: true);
     }
   }
 
