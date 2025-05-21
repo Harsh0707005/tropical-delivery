@@ -118,10 +118,6 @@ class PaymentSection extends StatelessWidget {
               checkoutController.viewTotalPrice,
               textStyle: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
             ) : const SizedBox(),
-            // Text(
-            //   PriceConverter.convertPrice(total), textDirection: TextDirection.ltr,
-            //   style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
-            // ),
             SizedBox(width: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeSmall : 0),
 
             storeId == null && ResponsiveHelper.isDesktop(context) ? InkWell(
@@ -137,7 +133,22 @@ class PaymentSection extends StatelessWidget {
         ),
       ),
 
-      checkoutController.paymentMethodIndex==4? PowerTranzPaymentWidget(totalAmount: checkoutController.viewTotalPrice,paymentSuccessCallback: paymentSuccessCallback): const SizedBox()
+      checkoutController.paymentMethodIndex == 4 ? Container(
+        margin: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+          boxShadow: [BoxShadow(
+            color: Colors.grey[Get.isDarkMode ? 800 : 200]!,
+            blurRadius: 5,
+            spreadRadius: 1,
+          )],
+        ),
+        child: PowerTranzPaymentWidget(
+          totalAmount: checkoutController.viewTotalPrice,
+          paymentSuccessCallback: paymentSuccessCallback,
+        ),
+      ) : const SizedBox()
     ]);
   }
 }

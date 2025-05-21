@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'dart:html' as html;
-
+import 'dart:io' show Platform;
+import 'package:get/get.dart';
 import 'package:sixam_mart/features/checkout/screens/checkout_screen.dart';
+import 'package:sixam_mart/util/dimensions.dart';
+import 'package:sixam_mart/util/styles.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 
 class PowerTranzPaymentWidget extends StatefulWidget {
   final double? totalAmount;
@@ -13,8 +17,7 @@ class PowerTranzPaymentWidget extends StatefulWidget {
   const PowerTranzPaymentWidget({super.key, required this.totalAmount, required this.paymentSuccessCallback});
 
   @override
-  State<PowerTranzPaymentWidget> createState() =>
-      _PowerTranzPaymentWidgetState();
+  State<PowerTranzPaymentWidget> createState() => _PowerTranzPaymentWidgetState();
 }
 
 class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
@@ -38,19 +41,12 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
   String phone = '';
 
   final TextEditingController phoneController = TextEditingController();
+  InAppWebViewController? webViewController;
 
   @override
   void initState() {
     super.initState();
     paymentSuccess = false;
-
-    html.window.onMessage.listen((html.MessageEvent event) {
-      if (event.data == 'payment_success'){
-        widget.paymentSuccessCallback(true);
-      }else if (event.data == 'payment_failed') {
-        widget.paymentSuccessCallback(false);
-      }
-    });
   }
 
   Future<void> initiatePayment() async {
@@ -166,16 +162,35 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: isLoading
-                        ? null
-                        : () {
-                      if (_formKey.currentState!.validate()) {
-                        _formKey.currentState!.save();
-                        initiatePayment();
-                      }
-                    },
-                    child: Text(isLoading ? "Processing..." : "Proceed to Payment"),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () {
+                        if (_formKey.currentState!.validate()) {
+                          _formKey.currentState!.save();
+                          initiatePayment();
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        backgroundColor: Theme.of(context).primaryColor,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: Theme.of(context).primaryColor.withOpacity(0.5),
+                        disabledForegroundColor: Colors.white.withOpacity(0.5),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        isLoading ? "Processing..." : "Proceed to Payment",
+                        style: robotoMedium.copyWith(
+                          fontSize: Dimensions.fontSizeLarge,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -194,7 +209,11 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
                   height: 500,
                   child: iframeHtml != null
                       ? InAppWebView(
+                    key: ValueKey(iframeHtml),
                     initialData: InAppWebViewInitialData(data: iframeHtml!),
+                    onWebViewCreated: (controller) {
+                      webViewController = controller;
+                    },
                     onLoadStart: (controller, url) {
                       setState(() {
                         iframeLoading = true;
@@ -204,12 +223,28 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
                       setState(() {
                         iframeLoading = false;
                       });
+                      // Check for payment success/failure in URL
+                      if (url != null) {
+                        if (url.toString().contains('payment_success')) {
+                          widget.paymentSuccessCallback(true);
+                        } else if (url.toString().contains('payment_failed')) {
+                          widget.paymentSuccessCallback(false);
+                        }
+                      }
                     },
+                    gestureRecognizers: Set()
+                      ..add(Factory<VerticalDragGestureRecognizer>(() => VerticalDragGestureRecognizer()))
+                      ..add(Factory<HorizontalDragGestureRecognizer>(() => HorizontalDragGestureRecognizer()))
+                      ..add(Factory<ScaleGestureRecognizer>(() => ScaleGestureRecognizer())),
                   )
                       : InAppWebView(
+                    key: ValueKey(iframeUrl),
                     initialUrlRequest: URLRequest(
                       url: WebUri.uri(Uri.parse(iframeUrl!)),
                     ),
+                    onWebViewCreated: (controller) {
+                      webViewController = controller;
+                    },
                     onLoadStart: (controller, url) {
                       setState(() {
                         iframeLoading = true;
@@ -219,7 +254,19 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
                       setState(() {
                         iframeLoading = false;
                       });
+                      // Check for payment success/failure in URL
+                      if (url != null) {
+                        if (url.toString().contains('payment_success')) {
+                          widget.paymentSuccessCallback(true);
+                        } else if (url.toString().contains('payment_failed')) {
+                          widget.paymentSuccessCallback(false);
+                        }
+                      }
                     },
+                    gestureRecognizers: Set()
+                      ..add(Factory<VerticalDragGestureRecognizer>(() => VerticalDragGestureRecognizer()))
+                      ..add(Factory<HorizontalDragGestureRecognizer>(() => HorizontalDragGestureRecognizer()))
+                      ..add(Factory<ScaleGestureRecognizer>(() => ScaleGestureRecognizer())),
                   ),
                 ),
                 if (iframeLoading)
@@ -245,7 +292,11 @@ class _PowerTranzPaymentWidgetState extends State<PowerTranzPaymentWidget> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextFormField(
-        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
         validator: (value) => value == null || value.isEmpty ? 'Required' : null,
         onSaved: onSaved,
         keyboardType: keyboardType,

@@ -271,7 +271,38 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
                                   ),
                                 ),
                               ],
-                            )
+                            ),
+                            const SizedBox(height: Dimensions.paddingSizeSmall),
+                            if (checkoutController.paymentMethodIndex == 4)
+                              Container(
+                                margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).cardColor,
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                                  border: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.2)),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Secure Payment',
+                                      style: robotoMedium.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        color: Theme.of(context).primaryColor,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Your payment information is encrypted and secure',
+                                      style: robotoRegular.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        color: Theme.of(context).disabledColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                           ]
                         ],
                       )
