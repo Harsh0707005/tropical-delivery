@@ -85,6 +85,8 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
     Get.find<BannerController>().setCurrentIndex(0, false);
     bool isLoggedIn = AuthHelper.isLoggedIn();
 
+    bool isRapidResponse = Get.find<SplashController>().module!.moduleName == "Rapid Response";
+
     return Stack(clipBehavior: Clip.none, children: [
 
       SizedBox(height: context.height),
@@ -97,97 +99,91 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
             child: Center(
               child: SizedBox(width: Dimensions.webMaxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                Row(crossAxisAlignment : CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
-                  Expanded(
-                    flex: 3,
-                    child: GetBuilder<BannerController>(builder: (bannerController) {
-                      return bannerController.bannerImageList == null ?  const WebNewBannerViewWidget(isFeatured: false)
-                          : bannerController.bannerImageList!.isEmpty ? const SizedBox() : const WebNewBannerViewWidget(isFeatured: false);
-                    }),
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                  GetBuilder<StoreController>(builder: (storeController) {
-                    return GetBuilder<FlashSaleController>(builder: (flashController) {
-                      bool isFlashSaleActive = (flashController.flashSaleModel?.activeProducts != null && flashController.flashSaleModel!.activeProducts!.isNotEmpty);
-                      return Expanded(
-                        flex: 1,
-                        child: isFlashSaleActive ? const WebFlashSaleViewWidget() : const WebRecommendedStoreView(),
-                      );
-                    });
-                  }),
-                ]),
-
-                const BadWeatherWidget(),
-
-                GetBuilder<CategoryController>(builder: (categoryController) {
+                isRapidResponse ? GetBuilder<CategoryController>(builder: (categoryController) {
                   return categoryController.categoryList == null ? WebCategoryViewWidget(categoryController: categoryController)
                       : categoryController.categoryList!.isEmpty ? const SizedBox() : WebCategoryViewWidget(categoryController: categoryController);
-                }),
+                }) : Column(children: [
+                  Row(crossAxisAlignment : CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
+                    Expanded(
+                      flex: 3,
+                      child: GetBuilder<BannerController>(builder: (bannerController) {
+                        return bannerController.bannerImageList == null ?  const WebNewBannerViewWidget(isFeatured: false)
+                            : bannerController.bannerImageList!.isEmpty ? const SizedBox() : const WebNewBannerViewWidget(isFeatured: false);
+                      }),
+                    ),
+                    const SizedBox(width: Dimensions.paddingSizeDefault),
 
-                // _isLogin ?  WebVisitAgainView(fromFood: isFood) : const SizedBox(),
+                    GetBuilder<StoreController>(builder: (storeController) {
+                      return GetBuilder<FlashSaleController>(builder: (flashController) {
+                        bool isFlashSaleActive = (flashController.flashSaleModel?.activeProducts != null && flashController.flashSaleModel!.activeProducts!.isNotEmpty);
+                        return Expanded(
+                          flex: 1,
+                          child: isFlashSaleActive ? const WebFlashSaleViewWidget() : const WebRecommendedStoreView(),
+                        );
+                      });
+                    }),
+                  ]),
 
-                isPharmacy ? const WebBasicMedicineNearbyViewWidget()
-                    : isShop ? const WebMostPopularItemViewWidget(isShop: true, isFood: false)
-                    : const WebSpecialOfferView(isFood: false, isShop: false),
+                  const BadWeatherWidget(),
 
-                const WebHighlightWidget(),
+                  GetBuilder<CategoryController>(builder: (categoryController) {
+                    return categoryController.categoryList == null ? WebCategoryViewWidget(categoryController: categoryController)
+                        : categoryController.categoryList!.isEmpty ? const SizedBox() : WebCategoryViewWidget(categoryController: categoryController);
+                  }),
 
-                (isPharmacy || isShop) ? const MiddleSectionMultipleBannerViewWidget()
-                    : isFood ? const WebBestReviewItemViewWidget():const SizedBox(),
-                //     : const WebBestStoreNearbyViewWidget(),
+                  isPharmacy ? const WebBasicMedicineNearbyViewWidget()
+                      : isShop ? const WebMostPopularItemViewWidget(isShop: true, isFood: false)
+                      : const WebSpecialOfferView(isFood: false, isShop: false),
 
-                // isPharmacy ? const WebBestStoreNearbyViewWidget()
-                //     isFood ? const WebNewOnViewWidget(isFood: true)
-                     isShop ? const WebPopularStoresView()
-                    : const WebMostPopularItemViewWidget(isFood: false, isShop: false),
+                  const WebHighlightWidget(),
 
-                isShop ? const WebBrandsViewWidget() : (isPharmacy || isFood) ? const SizedBox() : const SizedBox(),
+                  (isPharmacy || isShop) ? const MiddleSectionMultipleBannerViewWidget()
+                      : isFood ? const WebBestReviewItemViewWidget():const SizedBox(),
 
-                isPharmacy ? const WebJustForYouViewWidget()
-                    : isFood ? const WebItemThatYouLoveViewWidget()
-                    : isShop ? const WebSpecialOfferView(isFood: false, isShop: true)
-                    : GetBuilder<CampaignController>(builder: (campaignController) {
-                      return campaignController.basicCampaignList == null ?  WebMostPopularItemBannerViewWidget(campaignController: campaignController)
-                      : campaignController.basicCampaignList!.isEmpty ? const SizedBox()
-                      : WebMostPopularItemBannerViewWidget(campaignController: campaignController);
-                }),
+                  isShop ? const WebPopularStoresView()
+                      : const WebMostPopularItemViewWidget(isFood: false, isShop: false),
 
-                // isPharmacy ? const WebNewOnViewWidget()
-                     isFood ? const WebMostPopularItemViewWidget(isFood: true, isShop: false)
-                    : isShop ? const WebBestReviewItemViewWidget()
-                    : const WebBestReviewItemViewWidget(),
+                  isShop ? const WebBrandsViewWidget() : (isPharmacy || isFood) ? const SizedBox() : const SizedBox(),
 
-                // isPharmacy ? const WebNewOnViewWidget()
-                     isFood ? const WebMostPopularItemViewWidget(isFood: true, isShop: false)
-                    : isShop ? const WebBestReviewItemViewWidget()
-                    : const WebBestReviewItemViewWidget(),
+                  isPharmacy ? const WebJustForYouViewWidget()
+                      : isFood ? const WebItemThatYouLoveViewWidget()
+                      : isShop ? const WebSpecialOfferView(isFood: false, isShop: true)
+                      : GetBuilder<CampaignController>(builder: (campaignController) {
+                        return campaignController.basicCampaignList == null ?  WebMostPopularItemBannerViewWidget(campaignController: campaignController)
+                        : campaignController.basicCampaignList!.isEmpty ? const SizedBox()
+                        : WebMostPopularItemBannerViewWidget(campaignController: campaignController);
+                  }),
 
-                isPharmacy ? const WebCommonConditionViewWidget()
-                    : isFood ? const WebJustForYouViewWidget()
-                    : isShop ? const WebJustForYouViewWidget()
-                    : const SizedBox(),
+                  isFood ? const WebMostPopularItemViewWidget(isFood: true, isShop: false)
+                      : isShop ? const WebBestReviewItemViewWidget()
+                      : const WebBestReviewItemViewWidget(),
 
-                WebTopOffersNearMe(isFood: isFood, isPharmacy: isPharmacy, isShop: isShop),
+                  isFood ? const WebMostPopularItemViewWidget(isFood: true, isShop: false)
+                      : isShop ? const WebBestReviewItemViewWidget()
+                      : const WebBestReviewItemViewWidget(),
 
-                isPharmacy ? const SizedBox()
-                    // : isFood ? const WebNewOnMartViewWidget()
-                    : isShop ? const  WebFeaturedCategoriesViewWidget()
-                    : const WebJustForYouViewWidget(),
+                  isPharmacy ? const WebCommonConditionViewWidget()
+                      : isFood ? const WebJustForYouViewWidget()
+                      : isShop ? const WebJustForYouViewWidget()
+                      : const SizedBox(),
 
-                (isPharmacy || isFood) ? const SizedBox() : isShop ? const SizedBox() : const WebItemThatYouLoveViewWidget(),
+                  WebTopOffersNearMe(isFood: isFood, isPharmacy: isPharmacy, isShop: isShop),
 
-                (isPharmacy || isFood) ? const SizedBox() : isShop ? const WebItemThatYouLoveForShop() : isLoggedIn ? const WebCouponBannerViewWidget() : const SizedBox(),
+                  isPharmacy ? const SizedBox()
+                      : isShop ? const  WebFeaturedCategoriesViewWidget()
+                      : const WebJustForYouViewWidget(),
 
-                // (isPharmacy || isFood) ? const SizedBox() : isShop ? const WebNewOnViewWidget() : const WebNewOnMartViewWidget(),
+                  (isPharmacy || isFood) ? const SizedBox() : isShop ? const SizedBox() : const WebItemThatYouLoveViewWidget(),
 
-                isFood ? const SizedBox() : const WebPromotionalBannerView(),
+                  (isPharmacy || isFood) ? const SizedBox() : isShop ? const WebItemThatYouLoveForShop() : isLoggedIn ? const WebCouponBannerViewWidget() : const SizedBox(),
 
+                  isFood ? const SizedBox() : const WebPromotionalBannerView(),
+                ]),
               ])),
             ),
           ),
 
-          SliverPersistentHeader(
+          if (!isRapidResponse) SliverPersistentHeader(
             pinned: true,
             delegate: SliverDelegate(
               height: 85,
@@ -195,7 +191,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
             ),
           ),
 
-          SliverToBoxAdapter(
+          !isRapidResponse ? SliverToBoxAdapter(
             child: GetBuilder<StoreController>(builder: (storeController) {
               return FooterView(
                 child: SizedBox(
@@ -217,6 +213,20 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                 ),
               );
             }),
+          ) : SliverToBoxAdapter(
+            child: FooterView(
+              child: SizedBox(
+                width: Dimensions.webMaxWidth,
+                child: PaginatedListView(
+                  scrollController: widget.scrollController,
+                  totalSize: 0,
+                  offset: 0,
+                  onPaginate: (int? offset) async {
+                  },
+                  itemView: SizedBox.shrink(),
+                ),
+              ),
+            ),
           ),
 
         ],
