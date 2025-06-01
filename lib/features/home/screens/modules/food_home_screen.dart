@@ -18,42 +18,41 @@ import 'package:sixam_mart/features/home/widgets/views/visit_again_view.dart';
 import 'package:sixam_mart/features/home/widgets/banner_view.dart';
 
 class FoodHomeScreen extends StatelessWidget {
-  const FoodHomeScreen({super.key});
+  final bool isRapidResponse;
+  const FoodHomeScreen({super.key, this.isRapidResponse = false});
 
   @override
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-      Container(
-        width: MediaQuery.of(context).size.width,
-        decoration: Get.find<ThemeController>().darkTheme ? null : const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage(Images.foodModuleBannerBg),
-            fit: BoxFit.cover,
+      if (!isRapidResponse) ...[
+        Container(
+          width: MediaQuery.of(context).size.width,
+          decoration: Get.find<ThemeController>().darkTheme ? null : const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(Images.foodModuleBannerBg),
+              fit: BoxFit.cover,
+            ),
+          ),
+          child: const Column(
+            children: [
+              BadWeatherWidget(),
+              BannerView(isFeatured: false),
+              SizedBox(height: 12),
+            ],
           ),
         ),
-        child: const Column(
-          children: [
-            BadWeatherWidget(),
-
-            BannerView(isFeatured: false),
-            SizedBox(height: 12),
-          ],
-        ),
-      ),
-
+        isLoggedIn ? const VisitAgainView(fromFood: true) : const SizedBox(),
+        const SpecialOfferView(isFood: true, isShop: false),
+        const HighlightWidget(),
+        const TopOffersNearMe(),
+        const BestReviewItemView(),
+        const ItemThatYouLoveView(forShop: false),
+        const MostPopularItemView(isFood: true, isShop: false),
+        const JustForYouView(),
+        const NewOnMartView(isNewStore: true, isPharmacy: false, isShop: false),
+      ],
       const CategoryView(),
-      isLoggedIn ? const VisitAgainView(fromFood: true) : const SizedBox(),
-      const SpecialOfferView(isFood: true, isShop: false),
-      const HighlightWidget(),
-      const TopOffersNearMe(),
-      const BestReviewItemView(),
-      // const BestStoreNearbyView(),
-      const ItemThatYouLoveView(forShop: false),
-      const MostPopularItemView(isFood: true, isShop: false),
-      const JustForYouView(),
-      const NewOnMartView(isNewStore: true, isPharmacy: false, isShop: false),
     ]);
   }
 }

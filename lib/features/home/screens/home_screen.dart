@@ -208,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bool isShop = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.ecommerce;
       bool isGrocery = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.grocery;
       bool isTaxi = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi;
+      bool isRapidResponse = splashController.module!.moduleName == "Rapid Response";
 
       return GetBuilder<HomeController>(builder: (homeController) {
         return Scaffold(
@@ -380,51 +381,57 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Center(child: SizedBox(
                       width: Dimensions.webMaxWidth,
                       child: !showMobileModule ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
                         isGrocery ? const GroceryHomeScreen()
                             : isPharmacy ? const PharmacyHomeScreen()
-                            : isFood ? const FoodHomeScreen()
+                            : isFood ? FoodHomeScreen(isRapidResponse: isRapidResponse)
                             : isShop ? const ShopHomeScreen()
                             : isTaxi ? const TaxiHomeScreen()
                             : const SizedBox(),
-
                       ]) : ModuleView(splashController: splashController),
                     )),
                   ),
 
-                  !showMobileModule && !isTaxi ? SliverPersistentHeader(
-                    key: _headerKey,
-                    pinned: true,
-                    delegate: SliverDelegate(
-                      height: 85,
-                      callback: (val) {
-                        searchBgShow = val;
-                      },
-                      child: const AllStoreFilterWidget(),
+                  if (!isRapidResponse && !showMobileModule && !isTaxi) ...[
+                    SliverPersistentHeader(
+                      key: _headerKey,
+                      pinned: true,
+                      delegate: SliverDelegate(
+                        height: 85,
+                        callback: (val) {
+                          searchBgShow = val;
+                        },
+                        child: const AllStoreFilterWidget(),
+                      ),
                     ),
-                  ) : const SliverToBoxAdapter(),
 
-                  SliverToBoxAdapter(child: !showMobileModule && !isTaxi ? Center(child: GetBuilder<StoreController>(builder: (storeController) {
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: ResponsiveHelper.isDesktop(context) ? 0 : 100),
-                      child: PaginatedListView(
-                        scrollController: _scrollController,
-                        totalSize: storeController.storeModel?.totalSize,
-                        offset: storeController.storeModel?.offset,
-                        onPaginate: (int? offset) async => await storeController.getStoreList(offset!, false),
-                        itemView: ItemsView(
-                          isStore: true,
-                          items: null,
-                          isFoodOrGrocery: (isFood || isGrocery),
-                          stores: storeController.storeModel?.stores,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeSmall,
-                            vertical: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeDefault,
-                          ),
+                    SliverToBoxAdapter(
+                      child: Center(
+                        child: GetBuilder<StoreController>(
+                          builder: (storeController) {
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: ResponsiveHelper.isDesktop(context) ? 0 : 100),
+                              child: PaginatedListView(
+                                scrollController: _scrollController,
+                                totalSize: storeController.storeModel?.totalSize,
+                                offset: storeController.storeModel?.offset,
+                                onPaginate: (int? offset) async => await storeController.getStoreList(offset!, false),
+                                itemView: ItemsView(
+                                  isStore: true,
+                                  items: null,
+                                  isFoodOrGrocery: (isFood || isGrocery),
+                                  stores: storeController.storeModel?.stores,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeSmall,
+                                    vertical: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeDefault,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
                         ),
                       ),
-                    );
-                  }),) : const SizedBox()),
+                    ),
+                  ],
 
                 ],
               ),

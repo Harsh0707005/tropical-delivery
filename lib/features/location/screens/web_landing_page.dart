@@ -229,7 +229,7 @@ class _WebLandingPageState extends State<WebLandingPage> {
 
                         Stack(children: [
                           ClipRRect(
-                            borderRadius:
+                          borderRadius:
                                 BorderRadius.circular(Dimensions.radiusDefault),
                             child: Opacity(
                                 opacity: 0.05,
@@ -278,7 +278,7 @@ class _WebLandingPageState extends State<WebLandingPage> {
                                                       ?.fixedLocationTitle ??
                                                   '',
                                               textAlign: TextAlign.center,
-                                              style: robotoMedium.copyWith(
+                              style: robotoMedium.copyWith(
                                                   fontSize:
                                                       Dimensions.fontSizeSmall),
                                             ),
