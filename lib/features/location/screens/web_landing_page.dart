@@ -131,9 +131,6 @@ class _WebLandingPageState extends State<WebLandingPage> {
   AddressModel? _address;
   Timer? _timer;
   bool? _isRtl;
-  bool _zoneLoaded = false;
-  ZoneDataModel? _selectedZone;
-  List<ZoneDataModel> _zoneList = [];
 
   @override
   void initState() {
@@ -148,8 +145,6 @@ class _WebLandingPageState extends State<WebLandingPage> {
         AppConstants.localizationKey:
             Get.find<LocalizationController>().locale.languageCode
       });
-
-      fetchZoneList();
     }
   }
 
@@ -157,115 +152,6 @@ class _WebLandingPageState extends State<WebLandingPage> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
-  }
-
-  Future<void> fetchZoneList() async {
-    // Initialize dependencies
-    final sharedPreferences = await SharedPreferences.getInstance();
-    final apiClient = ApiClient(
-        appBaseUrl: AppConstants.baseUrl,
-        sharedPreferences: Get.find()); // Make sure it's correctly implemented
-
-    // Create an instance of the repository
-    final repository = DeliverymanRegistrationRepository(
-      sharedPreferences: sharedPreferences,
-      apiClient: apiClient,
-    );
-
-    // Fetch zone list
-    try {
-      final zoneList =
-          await repository.getList(isZone: true) as List<ZoneDataModel>?;
-      if (zoneList != null) {
-        zoneList.forEach((zone) {
-          print(
-              'Zone ID: ${zone.id}, Zone Name: ${zone.name}, Zone coordinates: ${zone.coordinates?.coordinates?.map((latLng) => '(${latLng.latitude}, ${latLng.longitude})').join(", ")}');
-        });
-        _zoneList = zoneList;
-      } else {
-        print('Zone list is empty.');
-      }
-      setState(() {
-        _zoneLoaded = true;
-      });
-    } catch (e) {
-      print('Error fetching zone list: $e');
-    }
-  }
-
-  Future<void> _selectZone(ZoneDataModel zone) async {
-    setState(() {
-      _selectedZone = zone;
-    });
-    String latitude =
-        _selectedZone!.coordinates!.coordinates![0].latitude.toString();
-    String longitude =
-        _selectedZone!.coordinates!.coordinates![0].longitude.toString();
-
-    try {
-      // Generate random point inside the polygon
-      LatLng randomPoint = generateRandomPointInPolygon(
-          _selectedZone!.coordinates!.coordinates!);
-
-      // Update address model
-      _address = AddressModel(
-          latitude: randomPoint.longitude.toString(),
-          longitude: randomPoint.latitude.toString(),
-          zoneId: _selectedZone!.id,
-          address: _selectedZone!.name.toString(),
-          addressType: "others");
-    } catch (e) {
-      print('Error generating random point: $e');
-    }
-
-    if (_address != null) {
-      Get.dialog(const CustomLoaderWidget(), barrierDismissible: false);
-      // ZoneResponseModel response = await Get.find<LocationController>().getZone(
-      //   _address!.latitude, _address!.longitude, false,
-      // );
-      ZoneResponseModel response = await Get.find<LocationController>().getZone(
-        _address!.latitude,
-        _address!.longitude,
-        false,
-      );
-      // ZoneResponseModel response = await Get.find<LocationController>().getZone(
-      //   latitude, longitude, false,
-      // );
-      if (response.isSuccess) {
-        if (!AuthHelper.isGuestLoggedIn() && !AuthHelper.isLoggedIn()) {
-          Get.find<AuthController>().guestLogin().then((response) {
-            if (response.isSuccess) {
-              Get.find<ProfileController>().setForceFullyUserEmpty();
-              Get.find<LocationController>().saveAddressAndNavigate(
-                _address,
-                widget.fromSignUp,
-                widget.route,
-                widget.route != null,
-                ResponsiveHelper.isDesktop(Get.context),
-              );
-              showCustomSnackBar('${zone.name} selected as your zone',
-                  isError: false);
-            }
-          });
-        } else {
-          Get.find<LocationController>().saveAddressAndNavigate(
-            _address,
-            widget.fromSignUp,
-            widget.route,
-            widget.route != null,
-            ResponsiveHelper.isDesktop(Get.context),
-          );
-          showCustomSnackBar('${zone.name} selected as your zone',
-              isError: false);
-        }
-      } else {
-        Get.back();
-        showCustomSnackBar('service_not_available_in_current_location'.tr);
-      }
-    } else {
-      showCustomSnackBar('pick_an_address'.tr);
-    }
-
   }
 
   @override
@@ -341,492 +227,308 @@ class _WebLandingPageState extends State<WebLandingPage> {
                         ),
                         const SizedBox(height: 20),
 
-                        // Zone Selection UI
-                        if (_zoneLoaded)
-                          _buildZoneSelectionGrid()
-                        else
-                          _buildZoneLoadingIndicator(),
-                        const SizedBox(height: 20),
-                  // const PopularStoreView(isPopular: false, isFeatured: true),
-
-                        // Stack(children: [
-                        //   ClipRRect(
-                        //     borderRadius:
-                        //         BorderRadius.circular(Dimensions.radiusDefault),
-                        //     child: Opacity(
-                        //         opacity: 0.05,
-                        //         child: SizedBox(
-                        //           height: 130,
-                        //           width: context.width,
-                        //           child: CustomAssetImageWidget(
-                        //               Images.landingBg,
-                        //               height: 130,
-                        //               width: context.width,
-                        //               fit: BoxFit.fill),
-                        //         )),
-                        //   ),
-                        //   Container(
-                        //     height: 130,
-                        //     decoration: BoxDecoration(
-                        //       borderRadius: BorderRadius.circular(
-                        //           Dimensions.radiusDefault),
-                        //       color: Theme.of(context)
-                        //           .primaryColor
-                        //           .withOpacity(0.05),
-                        //     ),
-                        //     child: Row(children: [
-                        //       Expanded(
-                        //           flex: 3,
-                        //           child: Padding(
-                        //             padding: const EdgeInsets.all(
-                        //                 Dimensions.paddingSizeSmall),
-                        //             child: Column(
-                        //                 mainAxisAlignment:
-                        //                     MainAxisAlignment.center,
-                        //                 children: [
-                        //                   const CustomAssetImageWidget(
-                        //                       Images.landingChooseLocation,
-                        //                       height: 70,
-                        //                       width: 70),
-                        //                   const SizedBox(
-                        //                       height: Dimensions
-                        //                           .paddingSizeExtraSmall),
-                        //                   Padding(
-                        //                     padding: const EdgeInsets.symmetric(
-                        //                         horizontal: Dimensions
-                        //                             .paddingSizeLarge),
-                        //                     child: Text(
-                        //                       splashController.landingModel
-                        //                               ?.fixedLocationTitle ??
-                        //                           '',
-                        //                       textAlign: TextAlign.center,
-                        //                       style: robotoMedium.copyWith(
-                        //                           fontSize:
-                        //                               Dimensions.fontSizeSmall),
-                        //                     ),
-                        //                   ),
-                        //                 ]),
-                        //           )),
-                        //       Expanded(
-                        //           flex: 7,
-                        //           child: Padding(
-                        //             padding: const EdgeInsets.all(
-                        //                 Dimensions.paddingSizeLarge),
-                        //             child: Row(children: [
-                        //               Expanded(
-                        //                   child: TypeAheadField(
-                        //                 textFieldConfiguration:
-                        //                     TextFieldConfiguration(
-                        //                   controller: _controller,
-                        //                   textInputAction:
-                        //                       TextInputAction.search,
-                        //                   textCapitalization:
-                        //                       TextCapitalization.words,
-                        //                   keyboardType:
-                        //                       TextInputType.streetAddress,
-                        //                   decoration: InputDecoration(
-                        //                     hintText: 'search_location'.tr,
-                        //                     border: OutlineInputBorder(
-                        //                       borderRadius:
-                        //                           BorderRadius.circular(10),
-                        //                       borderSide: BorderSide(
-                        //                           color: Theme.of(context)
-                        //                               .primaryColor
-                        //                               .withOpacity(0.3),
-                        //                           width: 1),
-                        //                     ),
-                        //                     enabledBorder: OutlineInputBorder(
-                        //                       borderRadius:
-                        //                           BorderRadius.circular(10),
-                        //                       borderSide: BorderSide(
-                        //                           color: Theme.of(context)
-                        //                               .primaryColor
-                        //                               .withOpacity(0.3),
-                        //                           width: 1),
-                        //                     ),
-                        //                     hintStyle: Theme.of(context)
-                        //                         .textTheme
-                        //                         .displayMedium!
-                        //                         .copyWith(
-                        //                           fontSize: Dimensions
-                        //                               .fontSizeDefault,
-                        //                           color: Theme.of(context)
-                        //                               .disabledColor,
-                        //                         ),
-                        //                     filled: true,
-                        //                     fillColor:
-                        //                         Theme.of(context).cardColor,
-                        //                     suffixIcon: IconButton(
-                        //                       onPressed: () async {
-                        //                         Get.dialog(
-                        //                             const CustomLoaderWidget(),
-                        //                             barrierDismissible: false);
-                        //                         _address = await Get.find<
-                        //                                 LocationController>()
-                        //                             .getCurrentLocation(true);
-                        //                         _controller.text =
-                        //                             _address!.address ?? '';
-                        //                         Get.back();
-                        //                       },
-                        //                       icon: Icon(Icons.my_location,
-                        //                           color: Theme.of(context)
-                        //                               .primaryColor),
-                        //                     ),
-                        //                   ),
-                        //                   style: Theme.of(context)
-                        //                       .textTheme
-                        //                       .displayMedium!
-                        //                       .copyWith(
-                        //                         color: Theme.of(context)
-                        //                             .textTheme
-                        //                             .bodyLarge!
-                        //                             .color,
-                        //                         fontSize:
-                        //                             Dimensions.fontSizeLarge,
-                        //                       ),
-                        //                 ),
-                        //                 suggestionsCallback: (pattern) async {
-                        //                   return await Get.find<
-                        //                           LocationController>()
-                        //                       .searchLocation(context, pattern);
-                        //                 },
-                        //                 itemBuilder: (context,
-                        //                     PredictionModel suggestion) {
-                        //                   return Padding(
-                        //                     padding: const EdgeInsets.all(
-                        //                         Dimensions.paddingSizeSmall),
-                        //                     child: Row(children: [
-                        //                       const Icon(Icons.location_on),
-                        //                       Expanded(
-                        //                           child: Text(
-                        //                         suggestion.description ?? '',
-                        //                         maxLines: 1,
-                        //                         overflow: TextOverflow.ellipsis,
-                        //                         style: Theme.of(context)
-                        //                             .textTheme
-                        //                             .displayMedium!
-                        //                             .copyWith(
-                        //                               color: Theme.of(context)
-                        //                                   .textTheme
-                        //                                   .bodyLarge!
-                        //                                   .color,
-                        //                               fontSize: Dimensions
-                        //                                   .fontSizeLarge,
-                        //                             ),
-                        //                       )),
-                        //                     ]),
-                        //                   );
-                        //                 },
-                        //                 onSuggestionSelected:
-                        //                     (PredictionModel suggestion) async {
-                        //                   _controller.text =
-                        //                       suggestion.description ?? '';
-                        //                   _address = await Get.find<
-                        //                           LocationController>()
-                        //                       .setLocation(suggestion.placeId,
-                        //                           suggestion.description, null);
-                        //                 },
-                        //               )),
-                        //               const SizedBox(
-                        //                   width: Dimensions.paddingSizeSmall),
-                        //               CustomButton(
-                        //                 width: 150,
-                        //                 height: 60,
-                        //                 fontSize: Dimensions.fontSizeDefault,
-                        //                 buttonText: 'set_location'.tr,
-                        //                 onPressed: () async {
-                        //                   if (_address != null &&
-                        //                       _controller.text
-                        //                           .trim()
-                        //                           .isNotEmpty) {
-                        //                     Get.dialog(
-                        //                         const CustomLoaderWidget(),
-                        //                         barrierDismissible: false);
-                        //                     ZoneResponseModel response =
-                        //                         await Get.find<
-                        //                                 LocationController>()
-                        //                             .getZone(
-                        //                       _address!.latitude,
-                        //                       _address!.longitude,
-                        //                       false,
-                        //                     );
-                        //                     if (response.isSuccess) {
-                        //                       if (!AuthHelper
-                        //                               .isGuestLoggedIn() &&
-                        //                           !AuthHelper.isLoggedIn()) {
-                        //                         Get.find<AuthController>()
-                        //                             .guestLogin()
-                        //                             .then((response) {
-                        //                           if (response.isSuccess) {
-                        //                             Get.find<
-                        //                                     ProfileController>()
-                        //                                 .setForceFullyUserEmpty();
-                        //                             Get.find<
-                        //                                     LocationController>()
-                        //                                 .saveAddressAndNavigate(
-                        //                               _address,
-                        //                               widget.fromSignUp,
-                        //                               widget.route,
-                        //                               widget.route != null,
-                        //                               ResponsiveHelper
-                        //                                   .isDesktop(
-                        //                                       Get.context),
-                        //                             );
-                        //                           }
-                        //                         });
-                        //                       } else {
-                        //                         Get.find<LocationController>()
-                        //                             .saveAddressAndNavigate(
-                        //                           _address,
-                        //                           widget.fromSignUp,
-                        //                           widget.route,
-                        //                           widget.route != null,
-                        //                           ResponsiveHelper.isDesktop(
-                        //                               Get.context),
-                        //                         );
-                        //                       }
-                        //                     } else {
-                        //                       Get.back();
-                        //                       showCustomSnackBar(
-                        //                           'service_not_available_in_current_location'
-                        //                               .tr);
-                        //                     }
-                        //                   } else {
-                        //                     showCustomSnackBar(
-                        //                         'pick_an_address'.tr);
-                        //                   }
-                        //                 },
-                        //               ),
-                        //               const SizedBox(
-                        //                   width: Dimensions.paddingSizeSmall),
-                        //               CustomButton(
-                        //                   width: 160,
-                        //                   height: 60,
-                        //                   fontSize: Dimensions.fontSizeDefault,
-                        //                   buttonText: 'pick_from_map'.tr,
-                        //                   onPressed: () {
-                        //                     if (ResponsiveHelper.isDesktop(
-                        //                         Get.context)) {
-                        //                       showGeneralDialog(
-                        //                           context: context,
-                        //                           pageBuilder: (_, __, ___) {
-                        //                             return SizedBox(
-                        //                               height: 300,
-                        //                               width: 300,
-                        //                               child: PickMapScreen(
-                        //                                 fromSignUp:
-                        //                                     widget.fromSignUp,
-                        //                                 canRoute:
-                        //                                     widget.route !=
-                        //                                         null,
-                        //                                 fromAddAddress: false,
-                        //                                 route: widget.route ??
-                        //                                     (widget.fromSignUp
-                        //                                         ? RouteHelper
-                        //                                             .signUp
-                        //                                         : RouteHelper
-                        //                                             .accessLocation),
-                        //                                 fromLandingPage: true,
-                        //                               ),
-                        //                             );
-                        //                           });
-                        //                     } else {
-                        //                       Get.toNamed(
-                        //                           RouteHelper.getPickMapRoute(
-                        //                         widget.route ??
-                        //                             (widget.fromSignUp
-                        //                                 ? RouteHelper.signUp
-                        //                                 : RouteHelper
-                        //                                     .accessLocation),
-                        //                         widget.route != null,
-                        //                       ));
-                        //                     }
-                        //                   }),
-                        //             ]),
-                        //           )),
-                        //     ]),
-                        //   ),
-                        // ]),
-                        // const SizedBox(height: 40),
+                        Stack(children: [
+                          ClipRRect(
+                            borderRadius:
+                                BorderRadius.circular(Dimensions.radiusDefault),
+                            child: Opacity(
+                                opacity: 0.05,
+                                child: SizedBox(
+                                  height: 130,
+                                  width: context.width,
+                                  child: CustomAssetImageWidget(
+                                      Images.landingBg,
+                                      height: 130,
+                                      width: context.width,
+                                      fit: BoxFit.fill),
+                                )),
+                          ),
+                          Container(
+                            height: 130,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(
+                                  Dimensions.radiusDefault),
+                              color: Theme.of(context)
+                                  .primaryColor
+                                  .withOpacity(0.05),
+                            ),
+                            child: Row(children: [
+                              Expanded(
+                                  flex: 3,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(
+                                        Dimensions.paddingSizeSmall),
+                                    child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const CustomAssetImageWidget(
+                                              Images.landingChooseLocation,
+                                              height: 70,
+                                              width: 70),
+                                          const SizedBox(
+                                              height: Dimensions
+                                                  .paddingSizeExtraSmall),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: Dimensions
+                                                    .paddingSizeLarge),
+                                            child: Text(
+                                              splashController.landingModel
+                                                      ?.fixedLocationTitle ??
+                                                  '',
+                                              textAlign: TextAlign.center,
+                                              style: robotoMedium.copyWith(
+                                                  fontSize:
+                                                      Dimensions.fontSizeSmall),
+                                            ),
+                                          ),
+                                        ]),
+                                  )),
+                              Expanded(
+                                  flex: 7,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(
+                                        Dimensions.paddingSizeLarge),
+                                    child: Row(children: [
+                                      Expanded(
+                                          child: TypeAheadField(
+                                        textFieldConfiguration:
+                                            TextFieldConfiguration(
+                                          controller: _controller,
+                                          textInputAction:
+                                              TextInputAction.search,
+                                          textCapitalization:
+                                              TextCapitalization.words,
+                                          keyboardType:
+                                              TextInputType.streetAddress,
+                                          decoration: InputDecoration(
+                                            hintText: 'search_location'.tr,
+                                            border: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              borderSide: BorderSide(
+                                                  color: Theme.of(context)
+                                                      .primaryColor
+                                                      .withOpacity(0.3),
+                                                  width: 1),
+                                            ),
+                                            enabledBorder: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              borderSide: BorderSide(
+                                                  color: Theme.of(context)
+                                                      .primaryColor
+                                                      .withOpacity(0.3),
+                                                  width: 1),
+                                            ),
+                                            hintStyle: Theme.of(context)
+                                                .textTheme
+                                                .displayMedium!
+                                                .copyWith(
+                                                  fontSize: Dimensions
+                                                      .fontSizeDefault,
+                                                  color: Theme.of(context)
+                                                      .disabledColor,
+                                                ),
+                                            filled: true,
+                                            fillColor:
+                                                Theme.of(context).cardColor,
+                                            suffixIcon: IconButton(
+                                              onPressed: () async {
+                                                Get.dialog(
+                                                    const CustomLoaderWidget(),
+                                                    barrierDismissible: false);
+                                                _address = await Get.find<
+                                                        LocationController>()
+                                                    .getCurrentLocation(true);
+                                                _controller.text =
+                                                    _address!.address ?? '';
+                                                Get.back();
+                                              },
+                                              icon: Icon(Icons.my_location,
+                                                  color: Theme.of(context)
+                                                      .primaryColor),
+                                            ),
+                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .displayMedium!
+                                              .copyWith(
+                                                color: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyLarge!
+                                                    .color,
+                                                fontSize:
+                                                    Dimensions.fontSizeLarge,
+                                              ),
+                                        ),
+                                        suggestionsCallback: (pattern) async {
+                                          return await Get.find<
+                                                  LocationController>()
+                                              .searchLocation(context, pattern);
+                                        },
+                                        itemBuilder: (context,
+                                            PredictionModel suggestion) {
+                                          return Padding(
+                                            padding: const EdgeInsets.all(
+                                                Dimensions.paddingSizeSmall),
+                                            child: Row(children: [
+                                              const Icon(Icons.location_on),
+                                              Expanded(
+                                                  child: Text(
+                                                suggestion.description ?? '',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .displayMedium!
+                                                    .copyWith(
+                                                      color: Theme.of(context)
+                                                          .textTheme
+                                                          .bodyLarge!
+                                                          .color,
+                                                      fontSize: Dimensions
+                                                          .fontSizeLarge,
+                                                    ),
+                                              )),
+                                            ]),
+                                          );
+                                        },
+                                        onSuggestionSelected:
+                                            (PredictionModel suggestion) async {
+                                          _controller.text =
+                                              suggestion.description ?? '';
+                                          _address = await Get.find<
+                                                  LocationController>()
+                                              .setLocation(suggestion.placeId,
+                                                  suggestion.description, null);
+                                        },
+                                      )),
+                                      const SizedBox(
+                                          width: Dimensions.paddingSizeSmall),
+                                      CustomButton(
+                                        width: 150,
+                                        height: 60,
+                                        fontSize: Dimensions.fontSizeDefault,
+                                        buttonText: 'set_location'.tr,
+                                        onPressed: () async {
+                                          if (_address != null &&
+                                              _controller.text
+                                                  .trim()
+                                                  .isNotEmpty) {
+                                            Get.dialog(
+                                                const CustomLoaderWidget(),
+                                                barrierDismissible: false);
+                                            ZoneResponseModel response =
+                                                await Get.find<
+                                                        LocationController>()
+                                                    .getZone(
+                                              _address!.latitude,
+                                              _address!.longitude,
+                                              false,
+                                            );
+                                            if (response.isSuccess) {
+                                              if (!AuthHelper
+                                                      .isGuestLoggedIn() &&
+                                                  !AuthHelper.isLoggedIn()) {
+                                                Get.find<AuthController>()
+                                                    .guestLogin()
+                                                    .then((response) {
+                                                  if (response.isSuccess) {
+                                                    Get.find<
+                                                            ProfileController>()
+                                                        .setForceFullyUserEmpty();
+                                                    Get.find<
+                                                            LocationController>()
+                                                        .saveAddressAndNavigate(
+                                                      _address,
+                                                      widget.fromSignUp,
+                                                      widget.route,
+                                                      widget.route != null,
+                                                      ResponsiveHelper
+                                                          .isDesktop(
+                                                              Get.context),
+                                                    );
+                                                  }
+                                                });
+                                              } else {
+                                                Get.find<LocationController>()
+                                                    .saveAddressAndNavigate(
+                                                  _address,
+                                                  widget.fromSignUp,
+                                                  widget.route,
+                                                  widget.route != null,
+                                                  ResponsiveHelper.isDesktop(
+                                                      Get.context),
+                                                );
+                                              }
+                                            } else {
+                                              Get.back();
+                                              showCustomSnackBar(
+                                                  'service_not_available_in_current_location'
+                                                      .tr);
+                                            }
+                                          } else {
+                                            showCustomSnackBar(
+                                                'pick_an_address'.tr);
+                                          }
+                                        },
+                                      ),
+                                      const SizedBox(
+                                          width: Dimensions.paddingSizeSmall),
+                                      CustomButton(
+                                          width: 160,
+                                          height: 60,
+                                          fontSize: Dimensions.fontSizeDefault,
+                                          buttonText: 'pick_from_map'.tr,
+                                          onPressed: () {
+                                            if (ResponsiveHelper.isDesktop(
+                                                Get.context)) {
+                                              showGeneralDialog(
+                                                  context: context,
+                                                  pageBuilder: (_, __, ___) {
+                                                    return SizedBox(
+                                                      height: 300,
+                                                      width: 300,
+                                                      child: PickMapScreen(
+                                                        fromSignUp:
+                                                            widget.fromSignUp,
+                                                        canRoute:
+                                                            widget.route !=
+                                                                null,
+                                                        fromAddAddress: false,
+                                                        route: widget.route ??
+                                                            (widget.fromSignUp
+                                                                ? RouteHelper
+                                                                    .signUp
+                                                                : RouteHelper
+                                                                    .accessLocation),
+                                                        fromLandingPage: true,
+                                                      ),
+                                                    );
+                                                  });
+                                            } else {
+                                              Get.toNamed(
+                                                  RouteHelper.getPickMapRoute(
+                                                widget.route ??
+                                                    (widget.fromSignUp
+                                                        ? RouteHelper.signUp
+                                                        : RouteHelper
+                                                            .accessLocation),
+                                                widget.route != null,
+                                              ));
+                                            }
+                                          }),
+                                    ]),
+                                  )),
+                            ]),
+                          ),
+                        ]),
+                        const SizedBox(height: 40),
                       ]);
               }))),
     );
-  }
-
-  Widget _buildZoneSelectionGrid() {
-    return Container(
-      width: Dimensions.webMaxWidth,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        color: Theme.of(context).primaryColor.withOpacity(0.05),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Select your location',
-            style: robotoBold.copyWith(
-                fontSize: 20, color: Theme.of(context).primaryColor),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          Text(
-            'Choose a location to see available services in your area',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          // Zone Grid
-          _zoneList.isEmpty
-              ? Center(child: Text('No zones available', style: robotoMedium))
-              : GridView.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: ResponsiveHelper.isDesktop(context) ? 4 : 2,
-                    childAspectRatio: 1.5,
-                    crossAxisSpacing: Dimensions.paddingSizeSmall,
-                    mainAxisSpacing: Dimensions.paddingSizeSmall,
-                  ),
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _zoneList.length,
-                  itemBuilder: (context, index) {
-                    final zone = _zoneList[index];
-                    final isSelected = _selectedZone?.id == zone.id;
-
-                    return InkWell(
-                      onTap: () => _selectZone(zone),
-                      child: Container(
-                        padding:
-                            const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? Theme.of(context).primaryColor
-                              : Theme.of(context).cardColor,
-                          borderRadius:
-                              BorderRadius.circular(Dimensions.radiusSmall),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 5,
-                              spreadRadius: 1,
-                            )
-                          ],
-                          border: Border.all(
-                            color: isSelected
-                                ? Theme.of(context).primaryColor
-                                : Theme.of(context)
-                                    .disabledColor
-                                    .withOpacity(0.3),
-                            width: isSelected ? 2 : 1,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              size: 30,
-                              color: isSelected
-                                  ? Colors.white
-                                  : Theme.of(context).primaryColor,
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            Text(
-                              zone.name ?? 'Unknown Zone',
-                              style: robotoMedium.copyWith(
-                                color: isSelected
-                                    ? Colors.white
-                                    : Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                            ),
-                            if (isSelected)
-                              const SizedBox(
-                                  height: Dimensions.paddingSizeExtraSmall),
-                            if (isSelected)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: Dimensions.paddingSizeSmall,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  'Selected',
-                                  style: robotoRegular.copyWith(
-                                    color: Theme.of(context).primaryColor,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildZoneLoadingIndicator() {
-    return Container(
-      width: Dimensions.webMaxWidth,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        color: Theme.of(context).primaryColor.withOpacity(0.05),
-      ),
-      child: Column(
-        children: [
-          Text(
-            'Loading Zones...',
-            style: robotoBold.copyWith(
-                fontSize: 20, color: Theme.of(context).primaryColor),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-          const Center(child: CircularProgressIndicator()),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _generateChooseUsList(SplashController splashController) {
-    List<Widget> chooseUsList = [];
-    for (int index = 0;
-        index <
-            (splashController.landingModel != null &&
-                    splashController.landingModel!.specialCriterias!.length > 4
-                ? 4
-                : splashController.landingModel!.specialCriterias!.length);
-        index++) {
-      chooseUsList.add(Expanded(
-          child: Row(children: [
-        Expanded(
-            child: LandingCardWidget(
-          icon:
-              '${splashController.landingModel!.specialCriterias![index].imageFullUrl}',
-          title:
-              splashController.landingModel!.specialCriterias![index].title ??
-                  '',
-        )),
-        SizedBox(
-            width: index !=
-                    splashController.landingModel!.specialCriterias!.length - 1
-                ? 30
-                : 0),
-      ])));
-    }
-    return chooseUsList;
   }
 }
 
