@@ -54,7 +54,7 @@ class FoodHomeScreen extends StatelessWidget {
         const NewOnMartView(isNewStore: true, isPharmacy: false, isShop: false),
       ],
       isRapidResponse ? const VerticalCategoryView() : const CategoryView(),
-      const SizedBox(height: 100);
+      const SizedBox(height: 100)
     ]);
   }
 }

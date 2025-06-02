@@ -318,22 +318,22 @@ class WebMenuBar extends StatelessWidget implements PreferredSizeWidget {
                             showCustomSnackBar('please_select_address_first'.tr);
                           }
                         }),
-                        const SizedBox(width: 30),
-                        _buildNavMenuItem(context, 'favourite'.tr, () {
-                          if (AddressHelper.getUserAddressFromSharedPref() != null) {
-                            Get.toNamed(RouteHelper.getFavouriteScreen());
-                          } else {
-                            showCustomSnackBar('please_select_address_first'.tr);
-                          }
-                        }),
-                        const SizedBox(width: 30),
-                        _buildNavMenuItem(context, 'stores'.tr, () {
-                          if (AddressHelper.getUserAddressFromSharedPref() != null) {
-                            Get.toNamed(RouteHelper.getAllStoreRoute('popular'));
-                          } else {
-                            showCustomSnackBar('please_select_address_first'.tr);
-                          }
-                        }),
+                        // const SizedBox(width: 30),
+                        // _buildNavMenuItem(context, 'favourite'.tr, () {
+                        //   if (AddressHelper.getUserAddressFromSharedPref() != null) {
+                        //     Get.toNamed(RouteHelper.getFavouriteScreen());
+                        //   } else {
+                        //     showCustomSnackBar('please_select_address_first'.tr);
+                        //   }
+                        // }),
+                        // const SizedBox(width: 30),
+                        // _buildNavMenuItem(context, 'stores'.tr, () {
+                        //   if (AddressHelper.getUserAddressFromSharedPref() != null) {
+                        //     Get.toNamed(RouteHelper.getAllStoreRoute('popular'));
+                        //   } else {
+                        //     showCustomSnackBar('please_select_address_first'.tr);
+                        //   }
+                        // }),
                       ],
                     ),
                   ),
