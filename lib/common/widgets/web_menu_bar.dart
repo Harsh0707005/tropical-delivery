@@ -10,6 +10,7 @@ import 'package:sixam_mart/features/cart/controllers/cart_controller.dart';
 import 'package:sixam_mart/features/language/controllers/language_controller.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
 import 'package:sixam_mart/common/controllers/theme_controller.dart';
+import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
@@ -23,6 +24,8 @@ class WebMenuBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool isRapidResponse = Get.find<SplashController>().module!.moduleName == "Rapid Response";
+
     return Column(
       children: [
         // Top Bar - Location, Language, Theme Toggle
@@ -311,7 +314,7 @@ class WebMenuBar extends StatelessWidget implements PreferredSizeWidget {
                           }
                         }),
                         const SizedBox(width: 30),
-                        _buildNavMenuItem(context, 'categories'.tr, () {
+                        _buildNavMenuItem(context, isRapidResponse ? "Cars" : 'categories'.tr, () {
                           if (AddressHelper.getUserAddressFromSharedPref() != null) {
                             Get.toNamed(RouteHelper.getCategoryRoute());
                           } else {
