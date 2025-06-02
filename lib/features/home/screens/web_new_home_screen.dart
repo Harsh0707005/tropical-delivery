@@ -15,6 +15,7 @@ import 'package:sixam_mart/features/home/widgets/web/web_basic_medicine_nearby_v
 import 'package:sixam_mart/features/home/widgets/web/web_best_review_item_view_widget.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_best_store_nearby_view_widget.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_category_view_widget.dart';
+import 'package:sixam_mart/features/home/widgets/web/web_vertical_category_view.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_common_condition_view_widget.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_coupon_banner_view_widget.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_featured_categories_view_widget.dart';
@@ -100,8 +101,8 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
               child: SizedBox(width: Dimensions.webMaxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
                 isRapidResponse ? GetBuilder<CategoryController>(builder: (categoryController) {
-                  return categoryController.categoryList == null ? WebCategoryViewWidget(categoryController: categoryController)
-                      : categoryController.categoryList!.isEmpty ? const SizedBox() : WebCategoryViewWidget(categoryController: categoryController);
+                  return categoryController.categoryList == null ? (isRapidResponse ? WebVerticalCategoryView(categoryController: categoryController) : WebCategoryViewWidget(categoryController: categoryController))
+                      : categoryController.categoryList!.isEmpty ? const SizedBox() : (isRapidResponse ? WebVerticalCategoryView(categoryController: categoryController) : WebCategoryViewWidget(categoryController: categoryController));
                 }) : Column(children: [
                   Row(crossAxisAlignment : CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
                     Expanded(
@@ -127,8 +128,8 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                   const BadWeatherWidget(),
 
                   GetBuilder<CategoryController>(builder: (categoryController) {
-                    return categoryController.categoryList == null ? WebCategoryViewWidget(categoryController: categoryController)
-                        : categoryController.categoryList!.isEmpty ? const SizedBox() : WebCategoryViewWidget(categoryController: categoryController);
+                    return categoryController.categoryList == null ? (isRapidResponse ? WebVerticalCategoryView(categoryController: categoryController) : WebCategoryViewWidget(categoryController: categoryController))
+                        : categoryController.categoryList!.isEmpty ? const SizedBox() : (isRapidResponse ? WebVerticalCategoryView(categoryController: categoryController) : WebCategoryViewWidget(categoryController: categoryController));
                   }),
 
                   isPharmacy ? const WebBasicMedicineNearbyViewWidget()
