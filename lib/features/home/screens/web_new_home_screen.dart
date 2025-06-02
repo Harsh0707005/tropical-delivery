@@ -118,8 +118,8 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                       return GetBuilder<FlashSaleController>(builder: (flashController) {
                         bool isFlashSaleActive = (flashController.flashSaleModel?.activeProducts != null && flashController.flashSaleModel!.activeProducts!.isNotEmpty);
                         return Expanded(
-                          flex: 1,
-                          child: isFlashSaleActive ? const WebFlashSaleViewWidget() : const WebRecommendedStoreView(),
+                          flex: isFlashSaleActive ? 1 : 0,
+                          child: isFlashSaleActive ? const WebFlashSaleViewWidget() : const SizedBox.shrink(),
                         );
                       });
                     }),
