@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/features/home/widgets/highlight_widget.dart';
 import 'package:sixam_mart/features/home/widgets/views/category_view.dart';
+import 'package:sixam_mart/features/home/widgets/views/vertical_category_view.dart';
 import 'package:sixam_mart/features/home/widgets/views/top_offers_near_me.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -52,7 +53,8 @@ class FoodHomeScreen extends StatelessWidget {
         const JustForYouView(),
         const NewOnMartView(isNewStore: true, isPharmacy: false, isShop: false),
       ],
-      const CategoryView(),
+      isRapidResponse ? const VerticalCategoryView() : const CategoryView(),
+      const SizedBox(height: 100);
     ]);
   }
 }
