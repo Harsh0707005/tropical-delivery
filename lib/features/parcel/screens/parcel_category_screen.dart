@@ -166,44 +166,44 @@ class _ParcelCategoryScreenState extends State<ParcelCategoryScreen> {
                       // ),
                       // const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                      parcelController.videoContentDetails != null ? ResponsiveHelper.isDesktop(context) ? Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    //   parcelController.videoContentDetails != null ? ResponsiveHelper.isDesktop(context) ? Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
 
-                        showVideoAndServices ? Expanded(
-                          child: parcelController.videoContentDetails!.bannerType == 'image' ? ClipRRect(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                            child: CustomImage(
-                              image: '${parcelController.videoContentDetails!.bannerImageFullUrl}',
-                            ),
-                          ) : parcelController.videoContentDetails!.bannerType == 'video' ? GetServiceVideoWidget(youtubeVideoUrl: parcelController.videoContentDetails!.bannerVideo ?? '', fileVideoUrl: '',) : GetServiceVideoWidget(
-                            youtubeVideoUrl: '',
-                            fileVideoUrl: '${parcelController.videoContentDetails!.bannerVideoContentFullUrl}',
-                          ),
-                        ) : const SizedBox(),
-                        const SizedBox(width: 125),
+                    //     showVideoAndServices ? Expanded(
+                    //       child: parcelController.videoContentDetails!.bannerType == 'image' ? ClipRRect(
+                    //         borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                    //         child: CustomImage(
+                    //           image: '${parcelController.videoContentDetails!.bannerImageFullUrl}',
+                    //         ),
+                    //       ) : parcelController.videoContentDetails!.bannerType == 'video' ? GetServiceVideoWidget(youtubeVideoUrl: parcelController.videoContentDetails!.bannerVideo ?? '', fileVideoUrl: '',) : GetServiceVideoWidget(
+                    //         youtubeVideoUrl: '',
+                    //         fileVideoUrl: '${parcelController.videoContentDetails!.bannerVideoContentFullUrl}',
+                    //       ),
+                    //     ) : const SizedBox(),
+                    //     const SizedBox(width: 125),
 
-                        Expanded(
-                          child: ServiceInfoListWidget(
-                            parcelController: parcelController,
-                          ),
-                        ),
-                      ]) : Column(children: [
+                    //     Expanded(
+                    //       child: ServiceInfoListWidget(
+                    //         parcelController: parcelController,
+                    //       ),
+                    //     ),
+                    //   ]) : Column(children: [
 
-                        parcelController.videoContentDetails!.bannerType == 'image' ? ClipRRect(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                          child: CustomImage(
-                            image: '${parcelController.videoContentDetails!.bannerImageFullUrl}',
-                          ),
-                        ) : parcelController.videoContentDetails!.bannerType == 'video' ? GetServiceVideoWidget(youtubeVideoUrl: parcelController.videoContentDetails!.bannerVideo ?? '', fileVideoUrl: '',) : GetServiceVideoWidget(
-                          youtubeVideoUrl: '',
-                          fileVideoUrl: '${parcelController.videoContentDetails!.bannerVideoContentFullUrl}',
-                        ),
+                    //     parcelController.videoContentDetails!.bannerType == 'image' ? ClipRRect(
+                    //       borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                    //       child: CustomImage(
+                    //         image: '${parcelController.videoContentDetails!.bannerImageFullUrl}',
+                    //       ),
+                    //     ) : parcelController.videoContentDetails!.bannerType == 'video' ? GetServiceVideoWidget(youtubeVideoUrl: parcelController.videoContentDetails!.bannerVideo ?? '', fileVideoUrl: '',) : GetServiceVideoWidget(
+                    //       youtubeVideoUrl: '',
+                    //       fileVideoUrl: '${parcelController.videoContentDetails!.bannerVideoContentFullUrl}',
+                    //     ),
                         
-                        const SizedBox(height: Dimensions.paddingSizeLarge),
+                    //     const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                        ServiceInfoListWidget(parcelController: parcelController),
-                      ]) : const VideoContentDetailsShimmer(),
+                    //     ServiceInfoListWidget(parcelController: parcelController),
+                    //   ]) : const VideoContentDetailsShimmer(),
 
-                      SizedBox(height: ResponsiveHelper.isDesktop(context) ? 0 : 100),
+                    //   SizedBox(height: ResponsiveHelper.isDesktop(context) ? 0 : 100),
                     ]))),
                   ),
             ),
