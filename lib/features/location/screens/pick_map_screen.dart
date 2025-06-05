@@ -116,10 +116,9 @@ class _PickMapScreenState extends State<PickMapScreen> {
                           _mapController = mapController;
                           if(!widget.fromAddAddress && widget.route != 'splash') {
                             Get.find<LocationController>().getCurrentLocation(false, mapController: mapController).then((value) async {
-                              // Removed automatic location popup trigger
-                              // if(widget.fromLandingPage && !locationAlreadyAllow && await _locationCheck()) {
-                              //   _onPickAddressButtonPressed(locationController);
-                              // }
+                              if(widget.fromLandingPage && !locationAlreadyAllow && await _locationCheck()) {
+                                _onPickAddressButtonPressed(locationController);
+                              }
                             });
                           }
                         },
