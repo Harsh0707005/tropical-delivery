@@ -24,7 +24,7 @@ class WebMenuBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isRapidResponse = Get.find<SplashController>().module!.moduleName == "Rapid Response";
+    bool isRapidResponse = Get.find<SplashController>().module?.moduleName == "Rapid Response";
 
     return Column(
       children: [
