@@ -59,12 +59,13 @@ Future<void> main() async {
 
   if(GetPlatform.isWeb){
     await Firebase.initializeApp(options: const FirebaseOptions(
-        apiKey: "AIzaSyD0Z911mOoWCVkeGdjhIKwWFPRgvd6ZyAw",
-        authDomain: "stackmart-500c7.firebaseapp.com",
-        projectId: "stackmart-500c7",
-        storageBucket: "stackmart-500c7.appspot.com",
-        messagingSenderId: "491987943015",
-        appId: "1:491987943015:web:d8bc7ab8dbc9991c8f1ec2"
+        apiKey: "AIzaSyBBgnRgN-B1OJqbmLtDpKuefqVycX_v4-s",
+        authDomain: "tropical-6f9bd.firebaseapp.com",
+        projectId: "tropical-6f9bd",
+        storageBucket: "tropical-6f9bd.firebasestorage.app",
+        messagingSenderId: "331793268056",
+        appId: "1:331793268056:web:88ad0a90425df7d75df92d",
+        measurementId: "G-NZC2XS4SNL"
     ));
   } else if(GetPlatform.isAndroid) {
     await Firebase.initializeApp(
