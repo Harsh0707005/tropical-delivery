@@ -208,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bool isShop = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.ecommerce;
       bool isGrocery = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.grocery;
       bool isTaxi = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi;
-      bool isRapidResponse = splashController.module!.moduleName == "Rapid Response";
+      bool isRapidResponse = splashController.module != null && splashController.module!.moduleName == "Rapid Response";
 
       return GetBuilder<HomeController>(builder: (homeController) {
         return Scaffold(
