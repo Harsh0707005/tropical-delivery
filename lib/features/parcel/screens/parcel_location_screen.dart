@@ -147,7 +147,8 @@ class _ParcelLocationScreenState extends State<ParcelLocationScreen> with Ticker
                   color: Theme.of(context).cardColor,
                   child: Column(
                     children: [
-
+                    const SizedBox(height: Dimensions.paddingSizeLarge),
+                    const SizedBox(height: Dimensions.paddingSizeLarge),
                       TabBar(
                         controller: _tabController,
                         labelColor: Theme.of(context).primaryColor,
