@@ -367,6 +367,8 @@ class _FoodCategoryViewState extends State<FoodCategoryView> {
       showForwardButton = true;
       isFirstTime = false;
     }
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final bool hideTitle = screenWidth > 1500; // adjust threshold as needed
 
     return Stack(children: [
 
@@ -409,36 +411,65 @@ class _FoodCategoryViewState extends State<FoodCategoryView> {
                           ] : null,
                           border: Border.all(color: hovered ? Theme.of(context).primaryColor : Colors.transparent, width: 1.5),
                         ),
-                        child: Row(children: [
-                          Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                        child: hideTitle
+                        ? Center(
                             child: Container(
-                              width: 130,
-                              decoration: BoxDecoration(
+                            width: 130,
+                            height: 130,
+                            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                            decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                                color: Theme.of(context).primaryColor.withOpacity(0.1),
-                              ),
-                              child: ClipRRect(
+                                color: Colors.white,
+                            ),
+                            child: ClipRRect(
                                 borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
                                 child: CustomImage(
-                                  isHovered: hovered,
-                                  image: '${widget.categoryController.categoryList![index].imageFullUrl}',
-                                  height: 130, width: 130, fit: BoxFit.cover,
+                                isHovered: hovered,
+                                image: '${widget.categoryController.categoryList![index].imageFullUrl}',
+                                fit: BoxFit.contain,
                                 ),
-                              ),
                             ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
+                            ),
+                        )
+                        : Row(
+                            children: [
+                            Padding(
+                                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                                child: Container(
+                                width: 130,
+                                height: 130,
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                                    color: Colors.white,
+                                ),
+                                child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                                    child: CustomImage(
+                                    isHovered: hovered,
+                                    image: '${widget.categoryController.categoryList![index].imageFullUrl}',
+                                    fit: BoxFit.contain,
+                                    ),
+                                ),
+                                ),
+                            ),
+                            const SizedBox(width: Dimensions.paddingSizeSmall),
+                            Expanded(
+                                child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                                child: Text(
+                                    widget.categoryController.categoryList![index].name!,
+                                    style: robotoMedium.copyWith(
+                                    fontSize: Dimensions.fontSizeSmall,
+                                    color: Theme.of(context).textTheme.bodyMedium!.color,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                ),
+                                ),
+                            ),
+                            ],
+                        ),
 
-                          Expanded(child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                            child: Text(
-                              widget.categoryController.categoryList![index].name!,
-                              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyMedium!.color),
-                              maxLines: 2, overflow: TextOverflow.ellipsis,
-                            ),
-                          )),
-                        ]),
                       ),
                     );
                   }
