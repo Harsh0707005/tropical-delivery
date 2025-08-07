@@ -266,15 +266,15 @@ class _CartScreenState extends State<CartScreen> {
                           Text('item_price'.tr, style: robotoRegular),
                           PriceConverter.convertAnimationPrice(cartController.itemPrice, textStyle: robotoRegular),
                         ]) : const SizedBox(),
-                        SizedBox(height: cartController.variationPrice > 0 && ModuleHelper.getModuleConfig(cartController.cartList.first.item!.moduleType).newVariation!
+                        SizedBox(height: (cartController.variationPrice ?? 0) > 0 && ModuleHelper.getModuleConfig(cartController.cartList.first.item!.moduleType).newVariation!
                             ? Dimensions.paddingSizeSmall : 0),
 
-                        cartController.variationPrice > 0 && ModuleHelper.getModuleConfig(cartController.cartList.first.item!.moduleType).newVariation! ? Row(
+                        (cartController.variationPrice ?? 0) > 0 && ModuleHelper.getModuleConfig(cartController.cartList.first.item!.moduleType).newVariation! ? Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text('variations'.tr, style: robotoRegular),
                             Text(
-                              '(+) ${PriceConverter.convertPrice(cartController.variationPrice)}',
+                              '(+) ${PriceConverter.convertPrice(cartController.variationPrice ?? 0)}',
                               style: robotoRegular, textDirection: TextDirection.ltr,
                             ),
                           ],
@@ -418,13 +418,13 @@ class _CartScreenState extends State<CartScreen> {
                           Text('item_price'.tr, style: robotoRegular),
                           PriceConverter.convertAnimationPrice(cartController.itemPrice, textStyle: robotoRegular),
                         ]) : const SizedBox(),
-                SizedBox(height: cartController.variationPrice > 0 ? Dimensions.paddingSizeSmall : 0),
+                SizedBox(height: (cartController.variationPrice ?? 0) > 0 ? Dimensions.paddingSizeSmall : 0),
 
-                Get.find<SplashController>().getModuleConfig(item.moduleType).newVariation! && cartController.variationPrice > 0 ? Row(
+                Get.find<SplashController>().getModuleConfig(item.moduleType).newVariation! && (cartController.variationPrice ?? 0) > 0 ? Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('variations'.tr, style: robotoRegular),
-                    Text('(+) ${PriceConverter.convertPrice(cartController.variationPrice)}', style: robotoRegular, textDirection: TextDirection.ltr),
+                    Text('(+) ${PriceConverter.convertPrice(cartController.variationPrice ?? 0)}', style: robotoRegular, textDirection: TextDirection.ltr),
                   ],
                 ) : const SizedBox(),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
