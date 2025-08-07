@@ -530,9 +530,10 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
                                             Get.back();
                                             Get.find<CartController>().clearCartOnline().then((success) async {
                                               if(success) {
-                                                await Get.find<CartController>().addToCartOnline(onlineCart);
-                                                Get.back();
-                                                //showCartSnackBar();
+                                                await Get.find<CartController>().addToCartOnline(onlineCart).then((_) {
+                                                  Get.back();
+                                                  Get.toNamed(RouteHelper.getCartRoute());
+                                                });
                                               }
                                             });
 
@@ -549,6 +550,7 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
                                           await Get.find<CartController>().addToCartOnline(onlineCart).then((success) {
                                             if(success) {
                                               Get.back();
+                                              Get.toNamed(RouteHelper.getCartRoute());
                                             }
                                           });
                                         }

@@ -25,6 +25,8 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/features/home/widgets/cookies_view.dart';
 import 'package:url_strategy/url_strategy.dart';
 import 'helper/get_di.dart' as di;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'api/api_client.dart';
 
 // import 'package:js/js.dart';
 //
@@ -79,6 +81,10 @@ Future<void> main() async {
   } else {
     await Firebase.initializeApp();
   }
+
+  // Validate and clear invalid tokens during app initialization
+  SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+  ApiClient.validateAndClearInvalidTokens(sharedPreferences);
 
   Map<String, Map<String, String>> languages = await di.init();
 

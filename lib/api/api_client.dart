@@ -43,6 +43,32 @@ class ApiClient extends GetxService {
     );
   }
 
+  // Static method to validate and clear invalid tokens during app initialization
+  static void validateAndClearInvalidTokens(SharedPreferences sharedPreferences) {
+    String? storedToken = sharedPreferences.getString(AppConstants.token);
+    if (storedToken != null && storedToken.isNotEmpty) {
+      // Check if token has the basic JWT structure (3 parts separated by dots)
+      List<String> parts = storedToken.split('.');
+      if (parts.length != 3) {
+        if (kDebugMode) {
+          print('====> App Init: Clearing invalid token - wrong number of parts: ${parts.length}');
+        }
+        sharedPreferences.remove(AppConstants.token);
+      } else {
+        // Check if all parts are not empty
+        for (int i = 0; i < parts.length; i++) {
+          if (parts[i].isEmpty) {
+            if (kDebugMode) {
+              print('====> App Init: Clearing invalid token - empty part at index $i');
+            }
+            sharedPreferences.remove(AppConstants.token);
+            break;
+          }
+        }
+      }
+    }
+  }
+
   Map<String, String> updateHeader(String? token, List<int>? zoneIDs, List<int>? operationIds, String? languageCode, int? moduleID, String? latitude, String? longitude, {bool setHeader = true}) {
     Map<String, String> header = {};
 
@@ -57,12 +83,56 @@ class ApiClient extends GetxService {
       AppConstants.localizationKey: languageCode ?? AppConstants.languages[0].languageCode!,
       AppConstants.latitude: latitude != null ? jsonEncode(latitude) : '',
       AppConstants.longitude: longitude != null ? jsonEncode(longitude) : '',
-      'Authorization': 'Bearer $token'
     });
+    
+    // Only add Authorization header if token is not null, not empty, and appears to be a valid JWT
+    if (token != null && token.isNotEmpty && _isValidJWTFormat(token)) {
+      header.addAll({'Authorization': 'Bearer $token'});
+      if (kDebugMode) {
+        print('====> Adding Authorization header with token: ${token.substring(0, token.length > 20 ? 20 : token.length)}...');
+      }
+    } else {
+      if (kDebugMode) {
+        print('====> Skipping Authorization header - token is null, empty, or invalid format');
+        if (token != null && token.isNotEmpty) {
+          print('====> Token format appears invalid: ${token.substring(0, token.length > 50 ? 50 : token.length)}...');
+        }
+      }
+      // Clear invalid token from storage
+      if (token != null && token.isNotEmpty && !_isValidJWTFormat(token)) {
+        _clearInvalidToken();
+      }
+    }
+    
     if(setHeader) {
       _mainHeaders = header;
     }
     return header;
+  }
+
+  // Helper method to validate JWT format (basic check for 3 parts separated by dots)
+  bool _isValidJWTFormat(String token) {
+    if (token.isEmpty) return false;
+    
+    // Check if token has the basic JWT structure (3 parts separated by dots)
+    List<String> parts = token.split('.');
+    if (parts.length != 3) return false;
+    
+    // Check if all parts are not empty
+    for (String part in parts) {
+      if (part.isEmpty) return false;
+    }
+    
+    return true;
+  }
+
+  // Helper method to clear invalid token from storage
+  void _clearInvalidToken() {
+    if (kDebugMode) {
+      print('====> Clearing invalid token from storage');
+    }
+    sharedPreferences.remove(AppConstants.token);
+    token = null;
   }
 
   Map<String, String> getHeader() => _mainHeaders;
@@ -70,7 +140,21 @@ class ApiClient extends GetxService {
   Future<Response> getData(String uri, {Map<String, dynamic>? query, Map<String, String>? headers, bool handleError = true}) async {
     try {
       if (kDebugMode) {
-        print('====> API Call: $uri\nHeader: ${headers ?? _mainHeaders}');
+        print('====> API Call: $uri');
+        print('====> Headers: ${headers ?? _mainHeaders}');
+        if (headers != null && headers.containsKey('Authorization')) {
+          String authHeader = headers['Authorization']!;
+          if (authHeader.startsWith('Bearer ')) {
+            String token = authHeader.substring(7);
+            print('====> Authorization token: ${token.substring(0, token.length > 20 ? 20 : token.length)}...');
+          }
+        } else if (_mainHeaders.containsKey('Authorization')) {
+          String authHeader = _mainHeaders['Authorization']!;
+          if (authHeader.startsWith('Bearer ')) {
+            String token = authHeader.substring(7);
+            print('====> Authorization token: ${token.substring(0, token.length > 20 ? 20 : token.length)}...');
+          }
+        }
       }
       http.Response response = await http.get(
         Uri.parse(appBaseUrl+uri),
@@ -88,8 +172,22 @@ class ApiClient extends GetxService {
   Future<Response> postData(String uri, dynamic body, {Map<String, String>? headers, int? timeout, bool handleError = true}) async {
     try {
       if(kDebugMode) {
-        print('====> API Call: $uri\nHeader: ${headers ?? _mainHeaders}');
-        print('====> API Body: $body');
+        print('====> API Call: $uri');
+        print('====> Headers: ${headers ?? _mainHeaders}');
+        print('====> Body: $body');
+        if (headers != null && headers.containsKey('Authorization')) {
+          String authHeader = headers['Authorization']!;
+          if (authHeader.startsWith('Bearer ')) {
+            String token = authHeader.substring(7);
+            print('====> Authorization token: ${token.substring(0, token.length > 20 ? 20 : token.length)}...');
+          }
+        } else if (_mainHeaders.containsKey('Authorization')) {
+          String authHeader = _mainHeaders['Authorization']!;
+          if (authHeader.startsWith('Bearer ')) {
+            String token = authHeader.substring(7);
+            print('====> Authorization token: ${token.substring(0, token.length > 20 ? 20 : token.length)}...');
+          }
+        }
       }
       http.Response response = await http.post(
         Uri.parse(appBaseUrl+uri),

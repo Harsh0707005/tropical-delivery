@@ -10,6 +10,7 @@ import 'package:sixam_mart/features/checkout/domain/models/place_order_body_mode
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
+import 'package:flutter/foundation.dart';
 
 class CartRepository implements CartRepositoryInterface<OnlineCart> {
   final ApiClient apiClient;
@@ -89,8 +90,27 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
       'Content-Type': 'application/json; charset=UTF-8',
       AppConstants.localizationKey: AppConstants.languages[0].languageCode!,
       AppConstants.moduleId: '${ModuleHelper.getCacheModule()?.id}',
-      'Authorization': 'Bearer ${sharedPreferences.getString(AppConstants.token)}'
     };
+    
+    // Only add Authorization header if token is not null, not empty, and appears to be a valid JWT
+    String? token = sharedPreferences.getString(AppConstants.token);
+    if (token != null && token.isNotEmpty && _isValidJWTFormat(token)) {
+      header.addAll({'Authorization': 'Bearer $token'});
+      if (kDebugMode) {
+        print('====> Cart: Adding Authorization header with token: ${token.substring(0, token.length > 20 ? 20 : token.length)}...');
+      }
+    } else {
+      if (kDebugMode) {
+        print('====> Cart: Skipping Authorization header - token is null, empty, or invalid format');
+        if (token != null && token.isNotEmpty) {
+          print('====> Cart: Token format appears invalid: ${token.substring(0, token.length > 50 ? 50 : token.length)}...');
+        }
+      }
+      // Clear invalid token from storage
+      if (token != null && token.isNotEmpty && !_isValidJWTFormat(token)) {
+        _clearInvalidToken();
+      }
+    }
 
     Response response = await apiClient.getData(
       '${AppConstants.getCartListUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}',
@@ -101,6 +121,30 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
       response.body.forEach((cart) => onlineCartList!.add(OnlineCartModel.fromJson(cart)));
     }
     return onlineCartList;
+  }
+
+  // Helper method to validate JWT format (basic check for 3 parts separated by dots)
+  bool _isValidJWTFormat(String token) {
+    if (token.isEmpty) return false;
+    
+    // Check if token has the basic JWT structure (3 parts separated by dots)
+    List<String> parts = token.split('.');
+    if (parts.length != 3) return false;
+    
+    // Check if all parts are not empty
+    for (String part in parts) {
+      if (part.isEmpty) return false;
+    }
+    
+    return true;
+  }
+
+  // Helper method to clear invalid token from storage
+  void _clearInvalidToken() {
+    if (kDebugMode) {
+      print('====> Cart: Clearing invalid token from storage');
+    }
+    sharedPreferences.remove(AppConstants.token);
   }
 
   @override
