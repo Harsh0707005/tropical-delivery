@@ -64,8 +64,8 @@ class FavouriteScreenState extends State<FavouriteScreen> with SingleTickerProvi
               labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
               tabs: [
                 Tab(text: 'item'.tr),
-                Tab(text: Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText!
-                    ? 'restaurants'.tr : 'stores'.tr),
+                // Tab(text: Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText!
+                //     ? 'restaurants'.tr : 'stores'.tr),
               ],
             ),
           ),
