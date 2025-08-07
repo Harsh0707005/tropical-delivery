@@ -262,10 +262,10 @@ class _CartScreenState extends State<CartScreen> {
                         borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.radiusDefault), topRight: Radius.circular(Dimensions.radiusDefault)),
                       ),
                       child: Column(children: [
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                        (cartController.itemPrice ?? 0) >= 0.1 ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                           Text('item_price'.tr, style: robotoRegular),
                           PriceConverter.convertAnimationPrice(cartController.itemPrice, textStyle: robotoRegular),
-                        ]),
+                        ]) : const SizedBox(),
                         SizedBox(height: cartController.variationPrice > 0 && ModuleHelper.getModuleConfig(cartController.cartList.first.item!.moduleType).newVariation!
                             ? Dimensions.paddingSizeSmall : 0),
 
@@ -414,10 +414,10 @@ class _CartScreenState extends State<CartScreen> {
             ResponsiveHelper.isDesktop(context) ? Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
               child: Column(children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text('item_price'.tr, style: robotoRegular),
-                  PriceConverter.convertAnimationPrice(cartController.itemPrice, textStyle: robotoRegular),
-                ]),
+                (cartController.itemPrice ?? 0) >= 0.1 ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                          Text('item_price'.tr, style: robotoRegular),
+                          PriceConverter.convertAnimationPrice(cartController.itemPrice, textStyle: robotoRegular),
+                        ]) : const SizedBox(),
                 SizedBox(height: cartController.variationPrice > 0 ? Dimensions.paddingSizeSmall : 0),
 
                 Get.find<SplashController>().getModuleConfig(item.moduleType).newVariation! && cartController.variationPrice > 0 ? Row(

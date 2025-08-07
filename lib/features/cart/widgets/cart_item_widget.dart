@@ -163,7 +163,7 @@ class CartItemWidget extends StatelessWidget {
 
                       const SizedBox(height: 2),
 
-                      Wrap(children: [
+                      (startingPrice ?? 0) >= 0.1 ? Wrap(children: [
                         Text(
                           '${PriceConverter.convertPrice(startingPrice, discount: discount, discountType: discountType)}'
                               '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: discount, discountType: discountType)}' : ''}',
@@ -173,14 +173,14 @@ class CartItemWidget extends StatelessWidget {
 
                         discount > 0 ? Text(
                           '${PriceConverter.convertPrice(startingPrice)}'
-                              '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}',
+                              '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}', 
                           textDirection: TextDirection.ltr,
                           style: robotoRegular.copyWith(
                             color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough,
                             fontSize: Dimensions.fontSizeExtraSmall,
                           ),
                         ) : const SizedBox(),
-                      ]),
+                      ]) : const SizedBox(),
 
                       cart.item!.isPrescriptionRequired! ? Padding(
                         padding: EdgeInsets.symmetric(vertical: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraSmall : 2),

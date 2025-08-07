@@ -214,17 +214,26 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
                                 ),
                               ),
                               !widget.isCampaign ? RatingBar(rating: widget.item!.avgRating, size: 15, ratingCount: widget.item!.ratingCount) : const SizedBox(),
-                              Text(
-                                '${PriceConverter.convertPrice(startingPrice, discount: initialDiscount, discountType: discountType)}'
-                                    '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: initialDiscount,
-                                    discountType: discountType)}' : ''}',
-                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), textDirection: TextDirection.ltr,
-                              ),
-                              price > priceWithDiscount ? Text(
-                                '${PriceConverter.convertPrice(startingPrice)}'
-                                    '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}', textDirection: TextDirection.ltr,
-                                style: robotoMedium.copyWith(color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough),
-                              ) : const SizedBox(),
+                              Get.find<SplashController>().module != null && Get.find<SplashController>().module!.moduleName == 'Rapid Response' 
+                              ? const SizedBox()
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${PriceConverter.convertPrice(startingPrice, discount: initialDiscount, discountType: discountType)}'
+                                          '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: initialDiscount,
+                                          discountType: discountType)}' : ''}',
+                                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), 
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                    price > priceWithDiscount ? Text(
+                                      '${PriceConverter.convertPrice(startingPrice)}'
+                                          '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}', 
+                                      textDirection: TextDirection.ltr,
+                                      style: robotoMedium.copyWith(color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough),
+                                    ) : const SizedBox(),
+                                  ],
+                                ),
                             ]),
                           ),
 

@@ -241,22 +241,24 @@ class ItemWidget extends StatelessWidget {
                               style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
                             ),
 
-                          ]) : Row(children: [
-                            Text(
-                              PriceConverter.convertPrice(item!.price, discount: discount, discountType: discountType),
-                              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall), textDirection: TextDirection.ltr,
-                            ),
-                            SizedBox(width: discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
+                          ]) : Get.find<SplashController>().module != null && Get.find<SplashController>().module!.moduleName == 'Rapid Response' 
+                              ? const SizedBox() 
+                              : Row(children: [
+                                  Text(
+                                    PriceConverter.convertPrice(item!.price, discount: discount, discountType: discountType),
+                                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall), textDirection: TextDirection.ltr,
+                                  ),
+                                  SizedBox(width: discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
 
-                            discount > 0 ? Text(
-                              PriceConverter.convertPrice(item!.price),
-                              style: robotoMedium.copyWith(
-                                fontSize: Dimensions.fontSizeExtraSmall,
-                                color: Theme.of(context).disabledColor,
-                                decoration: TextDecoration.lineThrough,
-                              ), textDirection: TextDirection.ltr,
-                            ) : const SizedBox(),
-                          ]),
+                                  discount > 0 ? Text(
+                                    PriceConverter.convertPrice(item!.price),
+                                    style: robotoMedium.copyWith(
+                                      fontSize: Dimensions.fontSizeExtraSmall,
+                                      color: Theme.of(context).disabledColor,
+                                      decoration: TextDecoration.lineThrough,
+                                    ), textDirection: TextDirection.ltr,
+                                  ) : const SizedBox(),
+                                ]),
 
                         ]),
                       ),
